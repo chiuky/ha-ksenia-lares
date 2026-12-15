@@ -24,33 +24,27 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        // Python Development
         "ms-python.python",
         "ms-python.vscode-pylance",
         "ms-python.debugpy",
         "ms-python.pylint",
-        // Code Quality & Formatting
         "charliermarsh.ruff",
         "usernamehw.errorlens",
         "tamasfe.even-better-toml",
-        // Home Assistant Specific
         "keesschollaart.vscode-home-assistant",
         "redhat.vscode-yaml",
-        // Git & Collaboration
         "eamodio.gitlens",
         "github.copilot",
         "GitHub.copilot-chat",
         "github.vscode-pull-request-github",
-        // Utilities
         "aaron-bond.better-comments",
         "wayou.vscode-todo-highlight",
         "sleistner.vscode-fileutils",
-        // Testing & Coverage
         "hbenl.vscode-test-explorer",
         "ryanluker.vscode-coverage-gutters",
-        // Additional Tools
         "esbenp.prettier-vscode",
-        "hediet.vscode-drawio"
+        "hediet.vscode-drawio",
+        "openai.chatgpt"
       ],
       // Please keep this file in sync with settings in home-assistant/.vscode/settings.default.json
       "settings": {

@@ -54,7 +54,8 @@ class LaresPartitionSensor(CoordinatorEntity, SensorEntity):
     @property
     def unique_id(self) -> str:
         """Return Unique ID string."""
-        return f"lares_partition_{self._idx}"
+        device_id = next(iter(self._attr_device_info["identifiers"]))[1]
+        return f"lares_partition_{device_id}_{self._idx}"
 
     @property
     def name(self) -> str:

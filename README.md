@@ -58,20 +58,20 @@ To be able to bypass zones, you will need to configure a PIN to be used.
 
 ## Automations
 
-This integration supports **Device Triggers, Actions, and Conditions** that make it easy to create automations from the Home Assistant UI.
+This integration supports entity-based automations and ready-to-use blueprints.
 
-### Device Triggers 🎯
+### Triggers 🎯
 Automatically trigger automations when events occur:
 - **Alarm events**: triggered, armed (away/home/night), disarmed, arming, pending
 - **Zone events**: opened, closed, alarm state
 
-### Device Actions ⚡
+### Actions ⚡
 Control your Ksenia Lares devices:
 - **Alarm control**: arm away, arm home, arm night, disarm, trigger
 - **Zone control**: bypass/unbypass zones
 - **Output control**: turn outputs on/off
 
-### Device Conditions ✅
+### Conditions ✅
 Check device states in your automations:
 - **Alarm states**: is triggered, is armed, is disarmed, etc.
 - **Zone states**: is opened, is closed, is bypassed
@@ -84,7 +84,7 @@ Ready-to-use automation templates included:
 - **Auto Arm Away** - Automatically arm when everyone leaves
 - **Auto Disarm** - Automatically disarm when someone arrives
 
-For detailed documentation and examples, see the [Automation Guide](custom_components/ksenia_lares/blueprints/README.md).
+The diagnostic connection entity can be used to prevent automations from running while the panel is offline. For detailed documentation and examples, see the [Automation Guide](custom_components/ksenia_lares/blueprints/README.md).
 
 ### Quick Example
 Create an automation from the UI:

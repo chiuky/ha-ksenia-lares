@@ -29,6 +29,8 @@ from .const import (
     CONF_SCENARIO_AWAY,
     CONF_SCENARIO_DISARM,
     CONF_SCENARIO_NIGHT,
+    CONF_TOGGLE_ARM_SCENARIO,
+    CONF_TOGGLE_DISARM_SCENARIO,
     DEFAULT_SCAN_INTERVAL_OUTPUTS,
     DEFAULT_SCAN_INTERVAL_PARTITIONS,
     DEFAULT_SCAN_INTERVAL_TEMPERATURES,
@@ -120,6 +122,26 @@ def build_panel_schema(
     ] = vol.In(sorted_scenarios)
 
     fields[
+        vol.Required(
+            CONF_TOGGLE_ARM_SCENARIO,
+            default=panel_data.get(
+                CONF_TOGGLE_ARM_SCENARIO,
+                panel_data.get(CONF_SCENARIO_AWAY, ""),
+            ),
+        )
+    ] = vol.In(sorted_scenarios)
+
+    fields[
+        vol.Required(
+            CONF_TOGGLE_DISARM_SCENARIO,
+            default=panel_data.get(
+                CONF_TOGGLE_DISARM_SCENARIO,
+                panel_data.get(CONF_SCENARIO_DISARM, ""),
+            ),
+        )
+    ] = vol.In(sorted_scenarios)
+
+    fields[
         vol.Optional(
             CONF_PARTITION_AWAY, default=panel_data.get(CONF_PARTITION_AWAY, [])
         )
@@ -202,7 +224,10 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
     client = LaresBase(data)
     _ = hass  # mark hass as used to silence linter
 
-    info = await client.info()
+    try:
+        info = await client.info()
+    finally:
+        await client.async_close()
 
     if info is None:
         raise InvalidAuth
@@ -214,7 +239,7 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
 class LaresConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Ksenia Lares Alarm."""
 
-    VERSION = 4
+    VERSION = 5
 
     def __init__(self) -> None:
         """Initialize the config flow."""
@@ -293,6 +318,14 @@ class LaresConfigFlow(ConfigFlow, domain=DOMAIN):
                 CONF_PARTITION_NIGHT: user_input.get(CONF_PARTITION_NIGHT, []),
                 CONF_SCENARIO_DISARM: user_input.get(CONF_SCENARIO_DISARM, ""),
                 CONF_SCENARIO_AWAY: user_input.get(CONF_SCENARIO_AWAY, ""),
+                CONF_TOGGLE_ARM_SCENARIO: user_input.get(
+                    CONF_TOGGLE_ARM_SCENARIO,
+                    user_input.get(CONF_SCENARIO_AWAY, ""),
+                ),
+                CONF_TOGGLE_DISARM_SCENARIO: user_input.get(
+                    CONF_TOGGLE_DISARM_SCENARIO,
+                    user_input.get(CONF_SCENARIO_DISARM, ""),
+                ),
                 CONF_SCENARIO_NIGHT: user_input.get(CONF_SCENARIO_NIGHT, ""),
             }
             self._panels.append(panel_def)
@@ -370,6 +403,14 @@ class LaresConfigFlow(ConfigFlow, domain=DOMAIN):
                     CONF_PARTITION_NIGHT: user_input.get(CONF_PARTITION_NIGHT, []),
                     CONF_SCENARIO_DISARM: user_input.get(CONF_SCENARIO_DISARM, ""),
                     CONF_SCENARIO_AWAY: user_input.get(CONF_SCENARIO_AWAY, ""),
+                    CONF_TOGGLE_ARM_SCENARIO: user_input.get(
+                        CONF_TOGGLE_ARM_SCENARIO,
+                        user_input.get(CONF_SCENARIO_AWAY, ""),
+                    ),
+                    CONF_TOGGLE_DISARM_SCENARIO: user_input.get(
+                        CONF_TOGGLE_DISARM_SCENARIO,
+                        user_input.get(CONF_SCENARIO_DISARM, ""),
+                    ),
                     CONF_SCENARIO_NIGHT: user_input.get(CONF_SCENARIO_NIGHT, ""),
                 }
                 self._panels.append(panel_def)
@@ -420,6 +461,20 @@ class LaresConfigFlow(ConfigFlow, domain=DOMAIN):
             panel[CONF_SCENARIO_AWAY] = user_input.get(
                 CONF_SCENARIO_AWAY, panel.get(CONF_SCENARIO_AWAY, "")
             )
+            panel[CONF_TOGGLE_ARM_SCENARIO] = user_input.get(
+                CONF_TOGGLE_ARM_SCENARIO,
+                panel.get(
+                    CONF_TOGGLE_ARM_SCENARIO,
+                    panel.get(CONF_SCENARIO_AWAY, ""),
+                ),
+            )
+            panel[CONF_TOGGLE_DISARM_SCENARIO] = user_input.get(
+                CONF_TOGGLE_DISARM_SCENARIO,
+                panel.get(
+                    CONF_TOGGLE_DISARM_SCENARIO,
+                    panel.get(CONF_SCENARIO_DISARM, ""),
+                ),
+            )
             panel[CONF_SCENARIO_NIGHT] = user_input.get(
                 CONF_SCENARIO_NIGHT, panel.get(CONF_SCENARIO_NIGHT, "")
             )
@@ -449,7 +504,9 @@ class LaresOptionsFlowHandler(OptionsFlow):
 
     def __init__(self, config_entry: ConfigEntry) -> None:
         """Initialize options flow."""
-        self.config_entry = config_entry
+        # OptionsFlow.config_entry is a read-only property populated by HA
+        # after construction; keep the entry locally for use during init.
+        self._config_entry = config_entry
         self.client = LaresBase(config_entry.data)
         self._base_options: dict[str, Any] = {}
         self._panels: list[dict[str, Any]] = []
@@ -459,32 +516,32 @@ class LaresOptionsFlowHandler(OptionsFlow):
         if user_input is not None:
             self._base_options = user_input
             # Load existing panels
-            self._panels = list(self.config_entry.options.get(CONF_ALARM_PANELS, []))
+            self._panels = list(self._config_entry.options.get(CONF_ALARM_PANELS, []))
             return await self.async_step_panels()
 
-        zones_default = self.config_entry.options.get(
+        zones_default = self._config_entry.options.get(
             CONF_SCAN_INTERVAL_ZONES,
-            self.config_entry.data.get(
+            self._config_entry.data.get(
                 CONF_SCAN_INTERVAL_ZONES, DEFAULT_SCAN_INTERVAL_ZONES
             ),
         )
-        partitions_default = self.config_entry.options.get(
+        partitions_default = self._config_entry.options.get(
             CONF_SCAN_INTERVAL_PARTITIONS,
-            self.config_entry.data.get(
+            self._config_entry.data.get(
                 CONF_SCAN_INTERVAL_PARTITIONS,
                 DEFAULT_SCAN_INTERVAL_PARTITIONS,
             ),
         )
-        temperatures_default = self.config_entry.options.get(
+        temperatures_default = self._config_entry.options.get(
             CONF_SCAN_INTERVAL_TEMPERATURES,
-            self.config_entry.data.get(
+            self._config_entry.data.get(
                 CONF_SCAN_INTERVAL_TEMPERATURES,
                 DEFAULT_SCAN_INTERVAL_TEMPERATURES,
             ),
         )
-        outputs_default = self.config_entry.options.get(
+        outputs_default = self._config_entry.options.get(
             CONF_SCAN_INTERVAL_OUTPUTS,
-            self.config_entry.data.get(
+            self._config_entry.data.get(
                 CONF_SCAN_INTERVAL_OUTPUTS, DEFAULT_SCAN_INTERVAL_OUTPUTS
             ),
         )
@@ -548,6 +605,14 @@ class LaresOptionsFlowHandler(OptionsFlow):
                     CONF_PARTITION_NIGHT: user_input.get(CONF_PARTITION_NIGHT, []),
                     CONF_SCENARIO_DISARM: user_input.get(CONF_SCENARIO_DISARM, ""),
                     CONF_SCENARIO_AWAY: user_input.get(CONF_SCENARIO_AWAY, ""),
+                    CONF_TOGGLE_ARM_SCENARIO: user_input.get(
+                        CONF_TOGGLE_ARM_SCENARIO,
+                        user_input.get(CONF_SCENARIO_AWAY, ""),
+                    ),
+                    CONF_TOGGLE_DISARM_SCENARIO: user_input.get(
+                        CONF_TOGGLE_DISARM_SCENARIO,
+                        user_input.get(CONF_SCENARIO_DISARM, ""),
+                    ),
                     CONF_SCENARIO_NIGHT: user_input.get(CONF_SCENARIO_NIGHT, ""),
                 }
                 self._panels.append(panel_def)
@@ -594,6 +659,20 @@ class LaresOptionsFlowHandler(OptionsFlow):
             )
             panel[CONF_SCENARIO_AWAY] = user_input.get(
                 CONF_SCENARIO_AWAY, panel.get(CONF_SCENARIO_AWAY, "")
+            )
+            panel[CONF_TOGGLE_ARM_SCENARIO] = user_input.get(
+                CONF_TOGGLE_ARM_SCENARIO,
+                panel.get(
+                    CONF_TOGGLE_ARM_SCENARIO,
+                    panel.get(CONF_SCENARIO_AWAY, ""),
+                ),
+            )
+            panel[CONF_TOGGLE_DISARM_SCENARIO] = user_input.get(
+                CONF_TOGGLE_DISARM_SCENARIO,
+                panel.get(
+                    CONF_TOGGLE_DISARM_SCENARIO,
+                    panel.get(CONF_SCENARIO_DISARM, ""),
+                ),
             )
             panel[CONF_SCENARIO_NIGHT] = user_input.get(
                 CONF_SCENARIO_NIGHT, panel.get(CONF_SCENARIO_NIGHT, "")

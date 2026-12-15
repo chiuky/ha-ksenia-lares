@@ -7,6 +7,7 @@ from homeassistant.config_entries import ConfigEntry
 from homeassistant.const import Platform
 from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import ConfigEntryNotReady
+from homeassistant.helpers import entity_registry as er
 
 from .base import LaresBase
 from .const import (
@@ -24,6 +25,8 @@ from .const import (
     CONF_SCENARIO_AWAY,
     CONF_SCENARIO_DISARM,
     CONF_SCENARIO_NIGHT,
+    CONF_TOGGLE_ARM_SCENARIO,
+    CONF_TOGGLE_DISARM_SCENARIO,
     DATA_COORDINATOR,
     DATA_UPDATE_LISTENER,
     DEFAULT_SCAN_INTERVAL_OUTPUTS,
@@ -39,6 +42,7 @@ _LOGGER = logging.getLogger(__name__)
 PLATFORMS = [
     Platform.ALARM_CONTROL_PANEL,
     Platform.BINARY_SENSOR,
+    Platform.BUTTON,
     Platform.SENSOR,
     Platform.SWITCH,
 ]
@@ -115,7 +119,25 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
         DATA_UPDATE_LISTENER: unsub_options_update_listener,
     }
 
+    device_id = next(iter(device_info["identifiers"]))[1]
     await hass.config_entries.async_forward_entry_setups(entry, PLATFORMS)
+
+    # Remove the legacy runtime-generated script. It was never UI-editable and
+    # can remain in the entity registry after upgrading the integration.
+    registry = er.async_get(hass)
+    for entity in list(registry.entities.values()):
+        if (
+            entity.domain == "script"
+            and entity.unique_id.startswith("ksenia_lares_toggle_")
+        ) or (
+            entity.domain == "button"
+            and entity.unique_id == f"lares_toggle_{device_id}"
+        ):
+            registry.async_remove(entity.entity_id)
+    for key in list(registry.deleted_entities):
+        if key[0] == "script" and key[2].startswith("ksenia_lares_toggle_"):
+            registry.deleted_entities.pop(key)
+    registry.async_schedule_save()
 
     return True
 
@@ -140,6 +162,7 @@ async def async_unload_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     )
 
     if unload_ok:
+        await hass.data[DOMAIN][entry.entry_id][DATA_COORDINATOR].client.async_close()
         hass.data[DOMAIN][entry.entry_id][DATA_UPDATE_LISTENER]()
         hass.data[DOMAIN].pop(entry.entry_id)
         _LOGGER.info("Ksenia Lares integration unloaded successfully")
@@ -194,9 +217,27 @@ async def async_migrate_entry(hass: HomeAssistant, config_entry: ConfigEntry) ->
             updated_options[CONF_ALARM_PANELS] = [panel]
 
         # Set unified latest version
-        hass.config_entries.async_update_entry(
-            config_entry, data=updated_data, options=updated_options, version=2
-        )
         _LOGGER.info("Migration collapsed to version 2 successful")
+
+    if config_entry.version < 5:
+        panels = updated_options.get(CONF_ALARM_PANELS, [])
+        updated_options[CONF_ALARM_PANELS] = [
+            {
+                **panel,
+                CONF_TOGGLE_ARM_SCENARIO: panel.get(
+                    CONF_TOGGLE_ARM_SCENARIO,
+                    panel.get(CONF_SCENARIO_AWAY, ""),
+                ),
+                CONF_TOGGLE_DISARM_SCENARIO: panel.get(
+                    CONF_TOGGLE_DISARM_SCENARIO,
+                    panel.get(CONF_SCENARIO_DISARM, ""),
+                ),
+            }
+            for panel in panels
+        ]
+        hass.config_entries.async_update_entry(
+            config_entry, data=updated_data, options=updated_options, version=5
+        )
+        _LOGGER.info("Added per-panel toggle scenarios")
 
     return True

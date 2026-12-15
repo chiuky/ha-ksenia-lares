@@ -11,6 +11,7 @@ from homeassistant.components.alarm_control_panel import (
 from homeassistant.components.alarm_control_panel.const import (
     AlarmControlPanelState,
 )
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
@@ -20,10 +21,14 @@ from .const import (
     CONF_SCENARIO_DISARM,
     CONF_SCENARIO_NIGHT,
     DATA_PARTITIONS,
+    DATA_ZONES,
     DOMAIN,
+    PARTITION_STATUS_ALARM,
     PARTITION_STATUS_ARMED,
     PARTITION_STATUS_ARMED_IMMEDIATE,
     PARTITION_STATUS_ARMING,
+    PARTITION_STATUS_PENDING,
+    ZONE_STATUS_ALARM,
 )
 from .coordinator import LaresDataUpdateCoordinator
 
@@ -74,9 +79,9 @@ class LaresAlarmControlPanelEntity(CoordinatorEntity, AlarmControlPanelEntity):
     @property
     def unique_id(self) -> str:
         """Return the unique ID for this entity."""
-        base_name = self._attr_device_info["name"].replace(" ", "_")
+        device_id = next(iter(self._attr_device_info["identifiers"]))[1]
         panel_name = self._panel.get("panel_name", "default").replace(" ", "_").lower()
-        return f"lares_control_panel_{base_name}_{panel_name}"
+        return f"lares_control_panel_{device_id}_{panel_name}"
 
     @property
     def name(self) -> str:
@@ -88,6 +93,12 @@ class LaresAlarmControlPanelEntity(CoordinatorEntity, AlarmControlPanelEntity):
     @property
     def alarm_state(self) -> AlarmControlPanelState | None:
         """Return the state of this panel."""
+        if self.__has_partition_with_status([PARTITION_STATUS_ALARM]):
+            return AlarmControlPanelState.TRIGGERED
+
+        if self.__has_partition_with_status([PARTITION_STATUS_PENDING]):
+            return AlarmControlPanelState.PENDING
+
         if self.__has_partition_with_status([PARTITION_STATUS_ARMING]):
             return AlarmControlPanelState.ARMING
 
@@ -133,11 +144,41 @@ class LaresAlarmControlPanelEntity(CoordinatorEntity, AlarmControlPanelEntity):
 
     async def async_alarm_arm_away(self, code: str | None = None) -> None:
         """Send arm away command."""
+        self.__raise_if_not_ready_to_arm()
         await self.__command(CONF_SCENARIO_AWAY, code)
 
     async def async_alarm_arm_night(self, code: str | None = None) -> None:
         """Send arm night command."""
+        self.__raise_if_not_ready_to_arm()
         await self.__command(CONF_SCENARIO_NIGHT, code)
+
+    def __raise_if_not_ready_to_arm(self) -> None:
+        """Reject arming when the panel or a zone is not ready."""
+        if not self.coordinator.last_update_success:
+            raise HomeAssistantError("Lares panel is not connected")
+
+        state = self.alarm_state
+        if state is not AlarmControlPanelState.DISARMED:
+            raise HomeAssistantError(
+                f"Cannot arm Lares panel while it is in state '{state.value}'"
+            )
+
+        zones = self.coordinator.data.get(DATA_ZONES, [])
+        active_zones = [
+            self._zone_name(idx)
+            for idx, zone in enumerate(zones)
+            if zone and zone.get("status") == ZONE_STATUS_ALARM
+        ]
+        if active_zones:
+            names = ", ".join(active_zones[:5])
+            suffix = "..." if len(active_zones) > 5 else ""
+            raise HomeAssistantError(
+                f"Cannot arm Lares panel: active zones {names}{suffix}"
+            )
+
+    def _zone_name(self, idx: int) -> str:
+        """Return a readable zone name for pre-check errors."""
+        return f"Zone {idx + 1}"
 
     async def async_alarm_arm_home(self, code: str | None = None) -> None:
         """Send arm home command (not supported)."""
@@ -286,10 +327,10 @@ class LaresAlarmControlPanelEntity(CoordinatorEntity, AlarmControlPanelEntity):
                 )
                 await self._coordinator.async_request_refresh()
             else:
-                _LOGGER.error("Failed to activate scenario %d", scenario)
+                raise HomeAssistantError(f"Lares rejected scenario {scenario_name!r}")
         except (OSError, TimeoutError, ConnectionError) as err:
-            _LOGGER.error("Network error activating scenario %d: %s", scenario, err)
+            raise HomeAssistantError("Unable to reach the Lares panel") from err
         except (KeyError, AttributeError) as err:
-            _LOGGER.error("Invalid response activating scenario %d: %s", scenario, err)
+            raise HomeAssistantError("Invalid response from the Lares panel") from err
         except RuntimeError as err:
-            _LOGGER.error("Runtime error activating scenario %d: %s", scenario, err)
+            raise HomeAssistantError("Lares command failed") from err

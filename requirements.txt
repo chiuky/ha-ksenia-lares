@@ -1,7 +1,12 @@
-homeassistant==2025.11.3
-colorlog
-pre-commit
+homeassistant==2026.12.2
+colorlog==6.12.0
+pre-commit==4.7.0
 #lares ksenia custom components dependencies
-lxml==5.1.0
-getmac==0.9.4
+lxml==6.2.1
+getmac==0.9.6
+async-timeout==5.0.1
+pytest==9.2.0
+pytest-asyncio==1.5.0
+pytest-cov==7.1.0
+ruff==0.17.7
 ruff

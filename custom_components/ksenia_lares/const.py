@@ -45,6 +45,8 @@ CONF_PARTITION_NIGHT = "partition_night"
 CONF_SCENARIO_AWAY = "scenario_away"
 CONF_SCENARIO_NIGHT = "scenario_night"
 CONF_SCENARIO_DISARM = "scenario_disarm"
+CONF_TOGGLE_ARM_SCENARIO = "toggle_arm_scenario"
+CONF_TOGGLE_DISARM_SCENARIO = "toggle_disarm_scenario"
 
 DATA_COORDINATOR = "coordinator"
 DATA_UPDATE_LISTENER = "update_listener"

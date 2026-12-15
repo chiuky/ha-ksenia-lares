@@ -5,6 +5,7 @@ from typing import Any
 
 from homeassistant.components.switch import SwitchDeviceClass, SwitchEntity
 from homeassistant.const import EntityCategory
+from homeassistant.exceptions import HomeAssistantError
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import (
@@ -41,7 +42,8 @@ class LaresBypassSwitchSensor(CoordinatorEntity, SwitchEntity):
         self._idx = idx
         self._pin = options[CONF_PIN]
 
-        self._attr_unique_id = f"lares_bypass_{self._idx}"
+        device_id = next(iter(device_info["identifiers"]))[1]
+        self._attr_unique_id = f"lares_bypass_{device_id}_{self._idx}"
         self._attr_device_info = device_info
         self._attr_name = description
         self._attr_has_entity_name = True
@@ -74,7 +76,8 @@ class LaresBypassSwitchSensor(CoordinatorEntity, SwitchEntity):
             _LOGGER.error("Pin needed for bypass zone")
             return
 
-        await self._coordinator.client.bypass_zone(self._idx, self._pin, True)
+        if not await self._coordinator.client.bypass_zone(self._idx, self._pin, True):
+            raise HomeAssistantError("Lares rejected the zone bypass command")
         await self._coordinator.async_refresh()
 
     async def async_turn_off(self, **kwargs: Any) -> None:
@@ -83,5 +86,6 @@ class LaresBypassSwitchSensor(CoordinatorEntity, SwitchEntity):
             _LOGGER.error("Pin needed for unbypass zone")
             return
 
-        await self._coordinator.client.bypass_zone(self._idx, self._pin, False)
+        if not await self._coordinator.client.bypass_zone(self._idx, self._pin, False):
+            raise HomeAssistantError("Lares rejected the zone unbypass command")
         await self._coordinator.async_refresh()

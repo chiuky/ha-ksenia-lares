@@ -61,5 +61,6 @@
         "!include_dir_list scalar",
         "!include_dir_merge_list scalar",
         "!include_dir_merge_named scalar"
-    ]
+    ],
+    "python-envs.defaultEnvManager": "ms-python.python:venv"
 }

@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # Setups the repository.
 
 # Stop on errors

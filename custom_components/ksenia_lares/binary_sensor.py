@@ -12,6 +12,7 @@ from .const import (
     DOMAIN,
     ZONE_STATUS_NOT_USED,
 )
+from .lares_connection_sensor import LaresConnectionSensor
 from .lares_zone_sensor import LaresZoneSensor
 
 _LOGGER = logging.getLogger(__name__)
@@ -43,8 +44,7 @@ async def async_setup_entry(
 
         zones = coordinator.data.get(DATA_ZONES)
         if zones is None:
-            _LOGGER.warning("No zones data available, skipping binary sensor setup")
-            return
+            _LOGGER.warning("No zones data available, adding connectivity sensor only")
     except (KeyError, AttributeError, TypeError) as err:
         _LOGGER.error(
             "Invalid data structure setting up binary sensors: %s", err, exc_info=True
@@ -63,11 +63,16 @@ async def async_setup_entry(
         zone_sensors = _add_lares_zone_sensors(
             coordinator, zones, zone_descriptions, device_info
         )
+        zone_sensors.append(LaresConnectionSensor(coordinator, device_info))
         if zone_sensors:
-            _LOGGER.info("Adding %d zone binary sensors", len(zone_sensors))
+            _LOGGER.info(
+                "Adding %d binary sensors (%d zones, 1 connectivity)",
+                len(zone_sensors),
+                len(zone_sensors) - 1,
+            )
             async_add_entities(zone_sensors)
         else:
-            _LOGGER.info("No zone binary sensors to add")
+            _LOGGER.info("No binary sensors to add")
 
     def _add_lares_zone_sensors(
         coordinator,

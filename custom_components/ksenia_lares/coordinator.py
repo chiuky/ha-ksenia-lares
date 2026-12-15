@@ -1,7 +1,8 @@
 """The Ksenia Lares data update coordinator."""
 
-from datetime import datetime, timedelta
+from datetime import timedelta
 import logging
+import time
 
 from async_timeout import timeout
 
@@ -47,16 +48,16 @@ class LaresDataUpdateCoordinator(DataUpdateCoordinator):
         self._scan_interval_outputs = scan_interval_outputs
 
         # Track last update times
-        self._last_zones_update = None
-        self._last_partitions_update = None
-        self._last_temperatures_update = None
-        self._last_outputs_update = None
+        self._last_zones_update: float | None = None
+        self._last_partitions_update: float | None = None
+        self._last_temperatures_update: float | None = None
+        self._last_outputs_update: float | None = None
 
-    def _should_update(self, last_update: datetime | None, interval: int) -> bool:
+    def _should_update(self, last_update: float | None, interval: int) -> bool:
         """Check if data should be updated based on interval."""
         if last_update is None:
             return True
-        return (datetime.now() - last_update).total_seconds() >= interval
+        return time.monotonic() - last_update >= interval
 
     async def _async_update_data(self) -> dict:
         """Fetch data from Ksenia Lares client."""
@@ -65,48 +66,48 @@ class LaresDataUpdateCoordinator(DataUpdateCoordinator):
                 _LOGGER.debug("Fetching data from Lares device")
 
                 # Update zones if interval passed
-                zones = None
+                zones = self.data.get(DATA_ZONES) if self.data else None
                 if self._should_update(
                     self._last_zones_update, self._scan_interval_zones
                 ):
-                    zones = await self.client.zones()
-                    self._last_zones_update = datetime.now()
-                    _LOGGER.debug("Updated zones data")
-                elif self.data and DATA_ZONES in self.data:
-                    zones = self.data[DATA_ZONES]
+                    updated = await self.client.zones()
+                    if updated is not None:
+                        zones = updated
+                        self._last_zones_update = time.monotonic()
+                        _LOGGER.debug("Updated zones data")
 
                 # Update partitions if interval passed
-                partitions = None
+                partitions = self.data.get(DATA_PARTITIONS) if self.data else None
                 if self._should_update(
                     self._last_partitions_update, self._scan_interval_partitions
                 ):
-                    partitions = await self.client.partitions()
-                    self._last_partitions_update = datetime.now()
-                    _LOGGER.debug("Updated partitions data")
-                elif self.data and DATA_PARTITIONS in self.data:
-                    partitions = self.data[DATA_PARTITIONS]
+                    updated = await self.client.partitions()
+                    if updated is not None:
+                        partitions = updated
+                        self._last_partitions_update = time.monotonic()
+                        _LOGGER.debug("Updated partitions data")
 
                 # Update temperatures if interval passed
-                temperatures = None
+                temperatures = self.data.get(DATA_TEMPERATURES) if self.data else None
                 if self._should_update(
                     self._last_temperatures_update, self._scan_interval_temperatures
                 ):
-                    temperatures = await self.client.temperatures()
-                    self._last_temperatures_update = datetime.now()
-                    _LOGGER.debug("Updated temperatures data")
-                elif self.data and DATA_TEMPERATURES in self.data:
-                    temperatures = self.data[DATA_TEMPERATURES]
+                    updated = await self.client.temperatures()
+                    if updated is not None:
+                        temperatures = updated
+                        self._last_temperatures_update = time.monotonic()
+                        _LOGGER.debug("Updated temperatures data")
 
                 # Update outputs if interval passed
-                outputs = None
+                outputs = self.data.get(DATA_OUTPUTS) if self.data else None
                 if self._should_update(
                     self._last_outputs_update, self._scan_interval_outputs
                 ):
-                    outputs = await self.client.outputs()
-                    self._last_outputs_update = datetime.now()
-                    _LOGGER.debug("Updated outputs data")
-                elif self.data and DATA_OUTPUTS in self.data:
-                    outputs = self.data[DATA_OUTPUTS]
+                    updated = await self.client.outputs()
+                    if updated is not None:
+                        outputs = updated
+                        self._last_outputs_update = time.monotonic()
+                        _LOGGER.debug("Updated outputs data")
 
                 # Validate that we got some data
                 if zones is None and partitions is None:

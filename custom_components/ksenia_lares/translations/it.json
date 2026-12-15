@@ -50,6 +50,8 @@
                     "panel_pin": "PIN pannello",
                     "scenario_disarm": "Scenario disinserimento",
                     "scenario_away": "Scenario totale",
+                    "toggle_arm_scenario": "Scenario attivazione pulsante",
+                    "toggle_disarm_scenario": "Scenario disattivazione pulsante",
                     "scenario_night": "Scenario notte (opzionale)",
                     "partition_away": "Partizioni totale",
                     "partition_night": "Partizioni notte"
@@ -59,6 +61,8 @@
                     "panel_pin": "PIN utilizzato internamente solo per questo pannello (mai mostrato).",
                     "scenario_disarm": "Scenario utilizzato per il disinserimento.",
                     "scenario_away": "Scenario utilizzato per l'inserimento totale.",
+                    "toggle_arm_scenario": "Scenario eseguito dal pulsante quando il pannello è disinserito.",
+                    "toggle_disarm_scenario": "Scenario eseguito dal pulsante quando il pannello è inserito.",
                     "scenario_night": "Scenario utilizzato per l'inserimento notte.",
                     "partition_away": "Partizioni che definiscono lo stato inserito totale.",
                     "partition_night": "Partizioni che definiscono lo stato inserito notte."
@@ -86,6 +90,8 @@
                     "panel_pin": "PIN pannello",
                     "scenario_disarm": "Scenario disinserimento",
                     "scenario_away": "Scenario totale",
+                    "toggle_arm_scenario": "Scenario attivazione pulsante",
+                    "toggle_disarm_scenario": "Scenario disattivazione pulsante",
                     "scenario_night": "Scenario notte (opzionale)",
                     "partition_away": "Partizioni totale",
                     "partition_night": "Partizioni notte"
@@ -95,6 +101,8 @@
                     "panel_pin": "PIN utilizzato internamente solo per questo pannello (mai mostrato).",
                     "scenario_disarm": "Scenario utilizzato per il disinserimento.",
                     "scenario_away": "Scenario utilizzato per l'inserimento totale.",
+                    "toggle_arm_scenario": "Scenario eseguito dal pulsante quando il pannello è disinserito.",
+                    "toggle_disarm_scenario": "Scenario eseguito dal pulsante quando il pannello è inserito.",
                     "scenario_night": "Scenario utilizzato per l'inserimento notte.",
                     "partition_away": "Partizioni che definiscono lo stato inserito totale.",
                     "partition_night": "Partizioni che definiscono lo stato inserito notte."
@@ -108,6 +116,8 @@
                     "panel_pin": "Nuovo PIN (opzionale)",
                     "scenario_disarm": "Scenario disinserimento",
                     "scenario_away": "Scenario totale",
+                    "toggle_arm_scenario": "Scenario attivazione pulsante",
+                    "toggle_disarm_scenario": "Scenario disattivazione pulsante",
                     "scenario_night": "Scenario notte (opzionale)",
                     "partition_away": "Partizioni totale",
                     "partition_night": "Partizioni notte"
@@ -116,6 +126,8 @@
                     "panel_pin": "Lascia vuoto per mantenere il PIN esistente.",
                     "scenario_disarm": "Scenario utilizzato per il disinserimento.",
                     "scenario_away": "Scenario utilizzato per l'inserimento totale.",
+                    "toggle_arm_scenario": "Scenario eseguito dal pulsante quando il pannello è disinserito.",
+                    "toggle_disarm_scenario": "Scenario eseguito dal pulsante quando il pannello è inserito.",
                     "scenario_night": "Scenario utilizzato per l'inserimento notte.",
                     "partition_away": "Partizioni che definiscono lo stato inserito totale.",
                     "partition_night": "Partizioni che definiscono lo stato inserito notte."

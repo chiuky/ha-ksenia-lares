@@ -1,6 +1,7 @@
 """Base component for Lares."""
 
 import logging
+from urllib.parse import urlencode
 
 import aiohttp
 from getmac import get_mac_address
@@ -36,6 +37,13 @@ class LaresBase:
         self._temperature_indoor = None
         self._temperature_outdoor = None
         self._output_descriptions = None
+        self._session: aiohttp.ClientSession | None = None
+
+    async def async_close(self) -> None:
+        """Close the HTTP session."""
+        if self._session is not None:
+            await self._session.close()
+            self._session = None
 
     async def info(self) -> dict | None:
         """Get general info."""
@@ -185,11 +193,11 @@ class LaresBase:
             return [
                 {
                     "description": "lares_temperature_indoor",
-                    "temperatureValue": self._temperature_indoor,
+                    "temperatureValue": float(self._temperature_indoor),
                 },
                 {
                     "description": "lares_temperature_outdoor",
-                    "temperatureValue": self._temperature_outdoor,
+                    "temperatureValue": float(self._temperature_outdoor),
                 },
             ]
         except (IndexError, AttributeError, TypeError) as err:
@@ -321,9 +329,13 @@ class LaresBase:
         self, command: str, pin_code: str, params: dict[str, int]
     ) -> bool:
         """Send Command."""
-        url_param = "".join(f"&{k}={v}" for k, v in params.items())
-        path = f"cmd/cmdOk.xml?cmd={command}&pin={pin_code}\
-        &redirectPage=/xml/cmd/cmdError.xml{url_param}"
+        query = {
+            "cmd": command,
+            "pin": pin_code,
+            "redirectPage": "/xml/cmd/cmdError.xml",
+            **params,
+        }
+        path = f"cmd/cmdOk.xml?{urlencode(query)}"
 
         _LOGGER.debug("Sending command: %s with params: %s", command, params)
 
@@ -357,10 +369,13 @@ class LaresBase:
         url = f"{self._url}/xml/{path}"
 
         try:
-            async with (
-                aiohttp.ClientSession(auth=self._auth) as session,
-                session.get(url=url) as response,
-            ):
+            if self._session is None or self._session.closed:
+                self._session = aiohttp.ClientSession(
+                    auth=self._auth,
+                    timeout=aiohttp.ClientTimeout(total=15),
+                )
+
+            async with self._session.get(url=url) as response:
                 if response.status != 200:
                     _LOGGER.warning(
                         "HTTP error %s when accessing %s", response.status, url

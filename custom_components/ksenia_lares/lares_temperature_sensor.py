@@ -20,7 +20,7 @@ class LaresTemperatureSensor(CoordinatorEntity, SensorEntity):
         coordinator: LaresDataUpdateCoordinator,
         idx: int,
         description: str,
-        state: float | str | None,
+        state: float | None,
         device_info: dict,
     ) -> None:
         """Initialize the sensor."""
@@ -50,7 +50,8 @@ class LaresTemperatureSensor(CoordinatorEntity, SensorEntity):
     @property
     def unique_id(self) -> str:
         """Return Unique ID string."""
-        return f"lares_temperature_{self._idx}"
+        device_id = next(iter(self._attr_device_info["identifiers"]))[1]
+        return f"lares_temperature_{device_id}_{self._idx}"
 
     @property
     def name(self) -> str:
@@ -58,6 +59,6 @@ class LaresTemperatureSensor(CoordinatorEntity, SensorEntity):
         return self._description
 
     @property
-    def native_value(self) -> str:
+    def native_value(self) -> float | None:
         """Return the value of the temperatures."""
         return self._coordinator.data[DATA_TEMPERATURES][self._idx]["temperatureValue"]

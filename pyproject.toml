@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ha-ksenia-lares"
-version = "2.0.5"
+version = "2.0.7"
 description = "Ksenia Lares Alarm integration for Home Assistant"
 readme = "README.md"
 authors = [
@@ -13,10 +13,10 @@ authors = [
 license = { text = "MIT" }
 requires-python = ">=3.12"
 dependencies = [
-    "homeassistant>=2024.1.0",
-    "lxml>=5.1.0",
-    "getmac==0.9.4",
-    "async_timeout>=4.0.3",
+    "homeassistant>=2026.12.2",
+    "lxml>=6.2.1",
+    "getmac>=0.9.6",
+    "async_timeout>=5.0.1",
 ]
 keywords = [
     "homeassistant",
@@ -43,14 +43,13 @@ Repository = "https://github.com/chiuky/ha-ksenia-lares"
 
 [project.optional-dependencies]
 dev = [
-    "homeassistant>=2025.11.3",
-    "pytest>=7.4.0",
-    "pytest-asyncio>=0.21.0",
-    "pytest-cov>=4.1.0",
-    "pytest-homeassistant-custom-component>=0.13.0",
-    "ruff>=0.11.0",
-    "pre-commit>=3.5.0",
-    "colorlog>=6.7.0",
+    "homeassistant==2026.12.2",
+    "pytest>=9.2.0",
+    "pytest-asyncio>=1.5.0",
+    "pytest-cov>=7.1.0",
+    "ruff>=0.17.7",
+    "pre-commit>=4.7.0",
+    "colorlog>=6.12.0",
 ]
 
 [tool.setuptools]
@@ -59,6 +58,8 @@ packages = ["custom_components.ksenia_lares"]
 [tool.setuptools.package-data]
 "custom_components.ksenia_lares" = [
     "manifest.json",
+    "icon.png",
+    "brand/*.png",
     "strings.json",
     "translations/*.json",
     "blueprints/**/*.yaml",
@@ -71,7 +72,7 @@ testpaths = ["tests"]
 python_files = ["test_*.py"]
 python_classes = ["Test*"]
 python_functions = ["test_*"]
-addopts = "--cov=custom_components.ksenia_lares --cov-report=term-missing --cov-report=html"
+addopts = "--cov=custom_components.ksenia_lares --cov-report=term-missing --cov-report=html -p no:respx"
 
 [tool.ruff]
 target-version = "py312"
