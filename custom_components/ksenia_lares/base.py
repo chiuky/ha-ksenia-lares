@@ -5,9 +5,8 @@ from urllib.parse import urlencode
 
 import aiohttp
 from getmac import get_mac_address
-from lxml import etree
-
 from homeassistant.helpers.device_registry import CONNECTION_NETWORK_MAC, format_mac
+from lxml import etree
 
 from .const import DOMAIN, MANUFACTURER
 
@@ -288,8 +287,12 @@ class LaresBase:
         return self._scenario_descriptions
 
     async def activate_scenario(self, scenario: int, pin_code: str) -> bool:
-        """Activate the given scenarios, requires the alarm code."""
-        params = {"macroId": scenario}
+        """Activate a scenario by its zero-based position in the descriptions list.
+
+        Lares identifies scenarios starting at 1, while the integration uses
+        zero-based positions to index the descriptions and options XML lists.
+        """
+        params = {"macroId": scenario + 1}
 
         return await self.send_command("setMacro", pin_code, params)
 

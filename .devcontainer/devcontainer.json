@@ -3,17 +3,18 @@
   "context": "..",
   "dockerFile": "../Dockerfile.dev",
   "postCreateCommand": "git config --global --add safe.directory ${containerWorkspaceFolder} && script/setup",
-  "postStartCommand": "script/bootstrap",
   "containerEnv": {
-    "PYTHONASYNCIODEBUG": "1"
+    "PYTHONASYNCIODEBUG": "1",
+    "HA_VENV": "/home/vscode/.local/ha-venv"
   },
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  // Port 5683 udp is used by Shelly integration
   "appPort": [
-    "8123:8123",
-    "5683:5683/udp"
+    "8123:8123"
+  ],
+  "forwardPorts": [
+    1455
   ],
   "runArgs": [
     "-e",
@@ -31,56 +32,54 @@
         "charliermarsh.ruff",
         "usernamehw.errorlens",
         "tamasfe.even-better-toml",
+        "openai.chatgpt",
         "keesschollaart.vscode-home-assistant",
         "redhat.vscode-yaml",
         "eamodio.gitlens",
         "github.copilot",
-        "GitHub.copilot-chat",
+        "github.copilot-chat",
         "github.vscode-pull-request-github",
+        "letmaik.git-tree-compare",
         "aaron-bond.better-comments",
         "wayou.vscode-todo-highlight",
         "sleistner.vscode-fileutils",
         "hbenl.vscode-test-explorer",
         "ryanluker.vscode-coverage-gutters",
         "esbenp.prettier-vscode",
-        "hediet.vscode-drawio",
-        "openai.chatgpt"
+        "hediet.vscode-drawio"
       ],
-      // Please keep this file in sync with settings in home-assistant/.vscode/settings.default.json
+      // Keep these project settings aligned with .vscode/settings.json.
       "settings": {
-        // Please keep this file (mostly!) in sync with settings in home-assistant/.devcontainer/devcontainer.json
-        // Added --no-cov to work around TypeError: message must be set
-        // https://github.com/microsoft/vscode-python/issues/14067
-        "python.testing.pytestArgs": [
-          "--no-cov"
-        ],
-        // https://code.visualstudio.com/docs/python/testing#_pytest-configuration-settings
-        "python.testing.pytestEnabled": false,
-        // https://code.visualstudio.com/docs/python/linting#_general-settings
-        "pylint.importStrategy": "fromEnvironment",
         "python.analysis.include": [
-          "config/custom_components/*.py"
+          "custom_components/ksenia_lares/**/*.py",
+          "tests/**/*.py"
         ],
         "json.schemas": [
           {
             "fileMatch": [
-              "homeassistant/components/*/manifest.json"
+              "custom_components/ksenia_lares/manifest.json"
             ],
-            // This value differs between working with devcontainer and locally, therefor this value should NOT be in sync!
-            "url": "homeassistant/script/json_schemas/manifest_schema.json"
+            "url": "https://raw.githubusercontent.com/home-assistant/core/dev/homeassistant/script/json_schemas/manifest_schema.json"
           }
         ],
-        "python.analysis.autoImportCompletions": true,
         "files.watcherExclude": {
           "**/.venv/**": true,
+          "**/.local/ha-venv/**": true,
           "**/__pycache__/**": true,
-          "**/.pytest_cache/**": true
+          "**/.pytest_cache/**": true,
+          "config/.storage/**": true,
+          "config/home-assistant_v2.db*": true,
+          "config/*.log*": true
         },
         "files.trimTrailingWhitespace": true,
         "editor.formatOnSave": true,
-        "editor.codeActionsOnSave": {
-          "source.organizeImports": "explicit"
-        },
+        "python.testing.pytestEnabled": true,
+        "python.testing.pytestArgs": [
+          "tests",
+          "--no-cov"
+        ],
+        "python.testing.autoTestDiscoverOnSaveEnabled": true,
+        "python.defaultInterpreterPath": "/home/vscode/.local/ha-venv/bin/python",
         "[python]": {
           "editor.defaultFormatter": "charliermarsh.ruff",
           "editor.formatOnSave": true,
@@ -88,10 +87,6 @@
           "editor.codeActionsOnSave": {
             "source.organizeImports": "always"
           }
-        },
-        "[toml]": {
-          "editor.defaultFormatter": "tamasfe.even-better-toml",
-          "editor.formatOnSave": true
         },
         "ruff.configurationPreference": "filesystemFirst"
       }

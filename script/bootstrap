@@ -9,3 +9,9 @@ cd "$(dirname "$0")/.."
 echo "Installing development dependencies..."
 uv pip install -r requirements.txt
 
+CONSTRAINTS="${VIRTUAL_ENV:?Activate the project virtualenv before bootstrapping}/lib/python$(python -c 'import sys; print(f"{sys.version_info.major}.{sys.version_info.minor}")')/site-packages/homeassistant/package_constraints.txt"
+uv pip install --constraint "$CONSTRAINTS" \
+  home-assistant-frontend \
+  gazetteer-matcher hassil home-assistant-intents \
+  pymicro-vad pyspeex-noise PyTurboJPEG mutagen gTTS ha-ffmpeg aiohasupervisor
+

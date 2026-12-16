@@ -1,10 +1,9 @@
 """The Ksenia Lares data update coordinator."""
 
+from asyncio import timeout
 from datetime import timedelta
 import logging
 import time
-
-from async_timeout import timeout
 
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
@@ -62,7 +61,8 @@ class LaresDataUpdateCoordinator(DataUpdateCoordinator):
     async def _async_update_data(self) -> dict:
         """Fetch data from Ksenia Lares client."""
         try:
-            async with timeout(DEFAULT_TIMEOUT):
+            # Up to four endpoint requests can run sequentially on first refresh.
+            async with timeout(DEFAULT_TIMEOUT * 4):
                 _LOGGER.debug("Fetching data from Lares device")
 
                 # Update zones if interval passed

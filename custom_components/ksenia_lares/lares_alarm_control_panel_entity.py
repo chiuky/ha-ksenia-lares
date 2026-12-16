@@ -61,10 +61,11 @@ class LaresAlarmControlPanelEntity(CoordinatorEntity, AlarmControlPanelEntity):
         self._panel = panel_config
         # Keep backward compatibility with existing option key usage
         self._options = panel_config
-        self._attr_code_format = CodeFormat.NUMBER
         self._attr_device_info = device_info
         # If panel has its own PIN we can auto arm without user entry
         self._panel_pin = panel_config.get("panel_pin") or panel_config.get("pin")
+        # A stored PIN is sent internally, so do not prompt for it in the UI.
+        self._attr_code_format = CodeFormat.NUMBER if not self._panel_pin else None
         self._attr_code_arm_required = not bool(self._panel_pin)
         self._attr_has_entity_name = True
 
@@ -259,10 +260,14 @@ class LaresAlarmControlPanelEntity(CoordinatorEntity, AlarmControlPanelEntity):
 
         descriptions = enumerate(self._partition_descriptions)
         to_check = (idx for idx, name in descriptions if name in partition_names)
+        indices = list(to_check)
 
-        _LOGGER.debug("Checking %s (%s) for %s", partition_names, to_check, key)
+        _LOGGER.debug("Checking %s (%s) for %s", partition_names, indices, key)
 
-        for idx in to_check:
+        if not indices:
+            return False
+
+        for idx in indices:
             if (
                 self._coordinator.data[DATA_PARTITIONS][idx]["status"]
                 not in self.ARMED_STATUS

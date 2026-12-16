@@ -1,4 +1,4 @@
-FROM mcr.microsoft.com/devcontainers/python:1-3.13
+FROM mcr.microsoft.com/devcontainers/python:3.14
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
@@ -53,9 +53,16 @@ WORKDIR /tmp
 
 # Install Python dependencies from requirements
 COPY requirements.txt ./
-RUN uv pip install -r requirements.txt
+RUN uv pip install -r requirements.txt \
+    && uv pip install \
+        --constraint "$VIRTUAL_ENV/lib/python3.14/site-packages/homeassistant/package_constraints.txt" \
+        home-assistant-frontend
+RUN uv pip install \
+    --constraint "$VIRTUAL_ENV/lib/python3.14/site-packages/homeassistant/package_constraints.txt" \
+    gazetteer-matcher hassil home-assistant-intents \
+    pymicro-vad pyspeex-noise PyTurboJPEG mutagen gTTS ha-ffmpeg aiohasupervisor
 
 WORKDIR /workspaces
 
 # Set the default shell to bash instead of sh
-ENV SHELL /bin/bash
+ENV SHELL=/bin/bash

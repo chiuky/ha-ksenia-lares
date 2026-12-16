@@ -1,9 +1,8 @@
 """Shared fixtures for the integration tests."""
 
-import pytest_asyncio
-
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers import frame
+import pytest_asyncio
 
 
 @pytest_asyncio.fixture

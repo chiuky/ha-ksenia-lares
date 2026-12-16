@@ -3,6 +3,9 @@
 
 Ksenia Lares IP integration for home assistant.
 
+For local development with VS Code and Home Assistant, see
+[Development guide](DEVELOPMENT.md).
+
 **This integration will set up the following platforms.**
 
 Platform | Description

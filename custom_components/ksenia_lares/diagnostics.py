@@ -15,14 +15,12 @@ async def async_get_config_entry_diagnostics(
 
     return {
         "entry": {
-            "host": entry.data.get("host"),
             "port": entry.data.get("port"),
             "use_https": entry.data.get("use_https"),
             "scan_interval": entry.data.get("scan_interval"),
         },
         "device": {
             "model": coordinator.client._model,
-            "url": coordinator.client._url,
         },
         "coordinator": {
             "last_update_success": coordinator.last_update_success,

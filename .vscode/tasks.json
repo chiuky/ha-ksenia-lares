@@ -2,13 +2,20 @@
     "version": "2.0.0",
     "tasks": [
         {
+            "label": "Home Assistant: Run locally",
+            "type": "shell",
+            "command": "${workspaceFolder}/script/run-homeassistant",
+            "problemMatcher": [],
+            "presentation": {
+                "reveal": "always",
+                "panel": "dedicated"
+            }
+        },
+        {
             "label": "Python: Ruff Format",
             "type": "shell",
-            "command": "/usr/bin/zsh",
-            "args": [
-                "-lc",
-                "source /home/vscode/.local/ha-venv/bin/activate && ruff format custom_components/ksenia_lares/*.py"
-            ],
+            "command": "${command:python.interpreterPath}",
+            "args": ["-m", "ruff", "format", "custom_components/ksenia_lares", "tests"],
             "problemMatcher": [],
             "group": "build",
             "presentation": {
@@ -17,19 +24,24 @@
             }
         },
         {
-            "label": "Python: Ruff Lint + Fix",
+            "label": "Python: Ruff Check",
             "type": "shell",
-            "command": "/usr/bin/zsh",
-            "args": [
-                "-lc",
-                "source /home/vscode/.local/ha-venv/bin/activate && ruff check custom_components/ksenia_lares/*.py --fix"
-            ],
+            "command": "${command:python.interpreterPath}",
+            "args": ["-m", "ruff", "check", "custom_components/ksenia_lares", "tests"],
             "problemMatcher": [],
             "group": "build",
             "presentation": {
                 "reveal": "always",
                 "panel": "shared"
             }
+        },
+        {
+            "label": "Python: Ruff Fix",
+            "type": "shell",
+            "command": "${command:python.interpreterPath}",
+            "args": ["-m", "ruff", "check", "custom_components/ksenia_lares", "tests", "--fix"],
+            "problemMatcher": [],
+            "group": "build"
         }
     ]
 }

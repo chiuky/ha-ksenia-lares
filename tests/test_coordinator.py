@@ -1,5 +1,8 @@
 """Tests for polling resilience."""
 
+from unittest.mock import AsyncMock
+
+from homeassistant.helpers.update_coordinator import UpdateFailed
 import pytest
 
 from custom_components.ksenia_lares.const import (
@@ -45,3 +48,53 @@ async def test_poll_failure_keeps_last_valid_data(hass):
 
     assert second[DATA_ZONES] == first[DATA_ZONES]
     assert second[DATA_PARTITIONS] == first[DATA_PARTITIONS]
+
+
+@pytest.mark.asyncio
+async def test_poll_skips_resources_until_their_intervals_expire(hass, monkeypatch):
+    import time
+
+    client = FakeClient()
+    coordinator = LaresDataUpdateCoordinator(hass, client, 10, 100, 100, 100, 100)
+    coordinator.data = {
+        DATA_ZONES: [{"status": "NORMAL"}],
+        DATA_PARTITIONS: [{"status": "DISARMED"}],
+    }
+    now = time.monotonic()
+    coordinator._last_zones_update = now
+    coordinator._last_partitions_update = now
+    coordinator._last_temperatures_update = now
+    coordinator._last_outputs_update = now
+    client.zones = AsyncMock()
+    client.partitions = AsyncMock()
+    client.temperatures = AsyncMock()
+    client.outputs = AsyncMock()
+    assert await coordinator._async_update_data() == {
+        **coordinator.data,
+        "TEMPERATURES": None,
+        "OUTPUTS": None,
+    }
+    client.zones.assert_not_awaited()
+    client.partitions.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_poll_raises_update_failed_for_empty_data_and_client_errors(hass):
+    client = FakeClient()
+    coordinator = LaresDataUpdateCoordinator(hass, client, 10, 1, 1, 1, 1)
+    client.zones = AsyncMock(return_value=None)
+    client.partitions = AsyncMock(return_value=None)
+    client.temperatures = AsyncMock(return_value=None)
+    client.outputs = AsyncMock(return_value=None)
+    with pytest.raises(UpdateFailed, match="Failed to fetch data"):
+        await coordinator._async_update_data()
+
+    for error, expected in (
+        (TimeoutError("late"), "Timeout communicating"),
+        (OSError("socket"), "Network error"),
+        (KeyError("status"), "Invalid data received"),
+        (RuntimeError("unexpected"), "Error communicating"),
+    ):
+        client.zones = AsyncMock(side_effect=error)
+        with pytest.raises(UpdateFailed, match=expected):
+            await coordinator._async_update_data()

@@ -4,15 +4,18 @@
         "ms-python.python",
         "ms-python.vscode-pylance",
         "ms-python.debugpy",
+        "ms-python.pylint",
         // Code Quality & Formatting
         "charliermarsh.ruff",
         "usernamehw.errorlens",
+        "tamasfe.even-better-toml",
         // Home Assistant Specific
         "keesschollaart.vscode-home-assistant",
         "redhat.vscode-yaml",
         // Git & Collaboration
         "eamodio.gitlens",
         "github.copilot",
+        "github.copilot-chat",
         "github.vscode-pull-request-github",
         "letmaik.git-tree-compare",
         // Utilities
@@ -23,6 +26,7 @@
         "hbenl.vscode-test-explorer",
         "ryanluker.vscode-coverage-gutters",
         // Additional Tools
-        "esbenp.prettier-vscode"
+        "esbenp.prettier-vscode",
+        "hediet.vscode-drawio"
     ]
 }

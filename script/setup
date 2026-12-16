@@ -16,17 +16,18 @@ fi
 
 mkdir -p config
 
-if [ ! -n "$VIRTUAL_ENV" ]; then
-  if [ -x "$(command -v uv)" ]; then
-    uv venv venv
-  else
-    python3 -m venv venv
+# Use the pre-created container environment when present, otherwise keep the
+# host environment inside the repository so VS Code can discover it.
+VENV=${HA_VENV:-"$PWD/.venv"}
+if [ "${VIRTUAL_ENV:-}" != "$VENV" ]; then
+  if [ ! -x "$VENV/bin/python" ]; then
+    python3 -m venv "$VENV"
   fi
-  source venv/bin/activate
+  . "$VENV/bin/activate"
 fi
 
-if ! [ -x "$(command -v uv)" ]; then
-  python3 -m pip install uv
+if ! command -v uv >/dev/null 2>&1; then
+  python -m pip install uv
 fi
 
 script/bootstrap
