@@ -10,9 +10,10 @@ cartella dell'integrazione nel repository.
 
 1. Installa Docker e l'estensione VS Code **Dev Containers**.
 2. Apri il repository in VS Code e scegli **Reopen in Container**.
-3. Attendi il completamento della creazione: l'immagine prepara l'ambiente in
-   `/home/vscode/.local/ha-venv` e `script/setup` installa gli strumenti git
-   hook del repository.
+3. Attendi il completamento della creazione: la build esegue `script/bootstrap`
+   in `/home/vscode/.local/ha-venv`. Alla creazione del container,
+   `script/setup --skip-bootstrap` verifica le dipendenze e installa l'hook
+   Git. Se cambi i requisiti, esegui `script/setup` o ricostruisci l'immagine.
 4. Seleziona in Run and Debug **Home Assistant (virtualenv)** e avvia con F5,
    oppure esegui il task **Home Assistant: Run locally**.
 
@@ -37,6 +38,12 @@ Assistant), VS Code con le estensioni consigliate, e `uv` (consigliato) o pip.
 Per fermare Home Assistant, usa Stop in VS Code o Ctrl+C nel terminale. Le
 impostazioni di sviluppo, le estensioni e i task di lint/test sono mantenuti nel
 repository; le impostazioni del container selezionano invece il suo virtualenv.
+
+Se una vecchia installazione del progetto richiede ancora `async-timeout`,
+il setup la aggiorna in modalità modificabile dal checkout corrente.
+Nelle nuove installazioni
+Home Assistant carica direttamente l'integrazione da `config/custom_components`.
+Il setup esegue `uv pip check` per segnalare eventuali conflitti.
 
 ## Run e debug
 

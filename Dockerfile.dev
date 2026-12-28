@@ -53,14 +53,8 @@ WORKDIR /tmp
 
 # Install Python dependencies from requirements
 COPY requirements.txt ./
-RUN uv pip install -r requirements.txt \
-    && uv pip install \
-        --constraint "$VIRTUAL_ENV/lib/python3.14/site-packages/homeassistant/package_constraints.txt" \
-        home-assistant-frontend
-RUN uv pip install \
-    --constraint "$VIRTUAL_ENV/lib/python3.14/site-packages/homeassistant/package_constraints.txt" \
-    gazetteer-matcher hassil home-assistant-intents \
-    pymicro-vad pyspeex-noise PyTurboJPEG mutagen gTTS ha-ffmpeg aiohasupervisor
+COPY script/bootstrap ./script/bootstrap
+RUN script/bootstrap && uv pip check
 
 WORKDIR /workspaces
 

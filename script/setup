@@ -30,7 +30,16 @@ if ! command -v uv >/dev/null 2>&1; then
   python -m pip install uv
 fi
 
-script/bootstrap
+if [ "${1:-}" != "--skip-bootstrap" ]; then
+  script/bootstrap
+fi
+
+# Refresh stale metadata from older local installations without installing
+# a second copy of the integration in clean development environments.
+if uv pip show ha-ksenia-lares 2>/dev/null | grep -q '^Requires:.*async-timeout'; then
+  uv pip install --no-deps -e .
+fi
+uv pip check
 
 "$VENV/bin/python" -m pre_commit install --hook-type pre-commit
 
