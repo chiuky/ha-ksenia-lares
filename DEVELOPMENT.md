@@ -67,6 +67,11 @@ imposta `HA_VENV` anche nel processo che avvia Git.
 Se compare `` `pre-commit` not found `` o hai eseguito `pre-commit install`
 manualmente, riesegui `script/setup` per ripristinare l'hook condiviso.
 
+Home Assistant usa anche il binario FFmpeg. Sul Mac installalo con `brew
+install ffmpeg`; il container di sviluppo lo installa già durante la build.
+Per le snapshot delle camere installa anche `jpeg-turbo` con `brew install
+jpeg-turbo`; il container include già la libreria equivalente.
+
 ## Pro e contro
 
 | Modalità | Pro | Contro |

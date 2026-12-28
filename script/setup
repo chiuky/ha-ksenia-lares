@@ -34,12 +34,21 @@ if [ "${1:-}" != "--skip-bootstrap" ]; then
   script/bootstrap
 fi
 
-# Refresh stale metadata from older local installations without installing
-# a second copy of the integration in clean development environments.
-if uv pip show ha-ksenia-lares 2>/dev/null | grep -q '^Requires:.*async-timeout'; then
-  uv pip install --no-deps -e .
+# Home Assistant loads this integration from config/custom_components. An
+# editable package install adds a second loader path and can become stale when
+# the checkout moves between host and Dev Container.
+if uv pip show ha-ksenia-lares >/dev/null 2>&1; then
+  uv pip uninstall ha-ksenia-lares
 fi
 uv pip check
+
+if ! command -v ffmpeg >/dev/null 2>&1; then
+  echo "FFmpeg non trovato nel PATH. Installalo prima di usare Home Assistant: brew install ffmpeg" >&2
+fi
+
+if ! "$VENV/bin/python" -c 'from turbojpeg import TurboJPEG; TurboJPEG()' >/dev/null 2>&1; then
+  echo "libturbojpeg non disponibile. Su macOS installala con: brew install jpeg-turbo" >&2
+fi
 
 "$VENV/bin/python" -m pre_commit install --hook-type pre-commit
 
