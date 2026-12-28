@@ -32,5 +32,25 @@ fi
 
 script/bootstrap
 
-pre-commit install
+"$VENV/bin/python" -m pre_commit install --hook-type pre-commit
+
+# The host and Dev Container share .git/hooks, but not their Python paths.
+# Git runs pre-commit from the worktree root. Keep the generated hook's
+# arguments, legacy hook handling and PATH fallback intact.
+"$VENV/bin/python" - "$(git rev-parse --git-path hooks/pre-commit)" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+hook = Path(sys.argv[1])
+updated, count = re.subn(
+    r"^INSTALL_PYTHON=.*$",
+    'INSTALL_PYTHON="${HA_VENV:-$PWD/.venv}/bin/python"',
+    hook.read_text(),
+    flags=re.MULTILINE,
+)
+if count != 1:
+    sys.exit("Unexpected pre-commit hook format, check INSTALL_PYTHON in script/setup")
+hook.write_text(updated)
+PY
 

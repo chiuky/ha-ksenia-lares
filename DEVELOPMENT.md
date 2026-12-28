@@ -49,6 +49,17 @@ repository; le impostazioni del container selezionano invece il suo virtualenv.
   selezionato, così funzionano sia con `.venv` host sia con il virtualenv del
   container.
 
+## Hook Git e cambio di ambiente
+
+Esegui `script/setup` una volta sul Mac o sull'host Linux. Il Dev Container
+lo esegue alla creazione. A ogni commit l'hook condiviso usa il Python di
+`HA_VENV` nel container e di `.venv` sull'host, anche da VS Code senza
+attivare il virtualenv nel terminale. Se usi un ambiente personalizzato,
+imposta `HA_VENV` anche nel processo che avvia Git.
+
+Se compare `` `pre-commit` not found `` o hai eseguito `pre-commit install`
+manualmente, riesegui `script/setup` per ripristinare l'hook condiviso.
+
 ## Pro e contro
 
 | Modalità | Pro | Contro |
