@@ -632,7 +632,7 @@ class LaresOptionsFlowHandler(OptionsFlow):
             step_id="add_panel",
             data_schema=build_panel_schema(partitions, scenarios),
             errors=errors,
-            description_placeholders={"info": "Configure a dedicated alarm panel"},
+            description_placeholders={},
         )
 
     async def async_step_edit_panel(self, user_input=None) -> ConfigFlowResult:
@@ -703,7 +703,7 @@ class LaresOptionsFlowHandler(OptionsFlow):
             ),
             errors=errors,
             description_placeholders={
-                "info": f"Edit alarm panel '{panel.get(CONF_ALARM_PANEL_NAME)}' (PIN optional)"
+                "panel_name": panel.get(CONF_ALARM_PANEL_NAME),
             },
         )
 

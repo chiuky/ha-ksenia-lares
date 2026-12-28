@@ -108,7 +108,8 @@ async def test_binary_platform_filters_unused_zones_and_adds_connectivity(hass):
     added = []
     await binary_sensor.async_setup_entry(hass, entry, added.extend)
     assert len(added) == 2
-    assert [entity.name for entity in added] == ["Front door", "Connection"]
+    assert added[0].name == "Front door"
+    assert added[1].translation_key == "connection"
 
 
 @pytest.mark.asyncio

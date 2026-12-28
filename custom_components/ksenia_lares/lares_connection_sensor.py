@@ -16,7 +16,7 @@ class LaresConnectionSensor(CoordinatorEntity, BinarySensorEntity):
     _attr_device_class = BinarySensorDeviceClass.CONNECTIVITY
     _attr_entity_category = EntityCategory.DIAGNOSTIC
     _attr_has_entity_name = True
-    _attr_name = "Connection"
+    _attr_translation_key = "connection"
 
     def __init__(
         self, coordinator: LaresDataUpdateCoordinator, device_info: dict

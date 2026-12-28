@@ -146,6 +146,8 @@
           "scan_interval_temperatures": "Temperatures update interval (seconds)",
           "scan_interval_outputs": "Outputs update interval (seconds)",
           "scenario_disarm": "Disarm scenario",
+          "toggle_arm_scenario": "Toggle activation scenario",
+          "toggle_disarm_scenario": "Toggle deactivation scenario",
           "partition_away": "Away partitions",
           "scenario_away": "Away scenario",
           "partition_night": "Night partitions",
@@ -157,6 +159,8 @@
           "scan_interval_temperatures": "How often to update temperature sensors (10-3600 seconds)",
           "scan_interval_outputs": "How often to update output switches (1-300 seconds)",
           "scenario_disarm": "Select the scenario to activate to disarm",
+          "toggle_arm_scenario": "Scenario executed by the panel toggle button when the panel is disarmed",
+          "toggle_disarm_scenario": "Scenario executed by the panel toggle button when the panel is armed",
           "partition_away": "Select all partitions that need to armed for away state",
           "scenario_away": "Select the scenario to activate to arm away",
           "partition_night": "Select all partitions that need to armed for night state",
@@ -178,12 +182,14 @@
       },
       "add_panel": {
         "title": "Add Alarm Panel",
-        "description": "{info}",
+        "description": "Configure a dedicated alarm panel",
         "data": {
           "panel_name": "Panel name",
           "panel_pin": "Panel PIN",
           "scenario_disarm": "Disarm scenario",
           "scenario_away": "Away scenario",
+          "toggle_arm_scenario": "Toggle activation scenario",
+          "toggle_disarm_scenario": "Toggle deactivation scenario",
           "scenario_night": "Night scenario (optional)",
           "partition_away": "Away partitions",
           "partition_night": "Night partitions"
@@ -193,6 +199,8 @@
           "panel_pin": "PIN used internally for this panel only (never shown).",
           "scenario_disarm": "Scenario used for disarm.",
           "scenario_away": "Scenario used for arm away.",
+          "toggle_arm_scenario": "Scenario executed by the panel toggle button when the panel is disarmed.",
+          "toggle_disarm_scenario": "Scenario executed by the panel toggle button when the panel is armed.",
           "scenario_night": "Scenario used for arm night.",
           "partition_away": "Partitions that define away armed state.",
           "partition_night": "Partitions that define night armed state."
@@ -200,12 +208,14 @@
       },
       "edit_panel": {
         "title": "Edit Alarm Panel",
-        "description": "{info}",
+        "description": "Edit alarm panel '{panel_name}' (PIN optional)",
         "data": {
           "panel_name": "Panel name (fixed)",
           "panel_pin": "New PIN (optional)",
           "scenario_disarm": "Disarm scenario",
           "scenario_away": "Away scenario",
+          "toggle_arm_scenario": "Toggle activation scenario",
+          "toggle_disarm_scenario": "Toggle deactivation scenario",
           "scenario_night": "Night scenario (optional)",
           "partition_away": "Away partitions",
           "partition_night": "Night partitions"
@@ -214,6 +224,8 @@
           "panel_pin": "Leave blank to keep existing PIN.",
           "scenario_disarm": "Scenario used for disarm.",
           "scenario_away": "Scenario used for arm away.",
+          "toggle_arm_scenario": "Scenario executed by the panel toggle button when the panel is disarmed.",
+          "toggle_disarm_scenario": "Scenario executed by the panel toggle button when the panel is armed.",
           "scenario_night": "Scenario used for arm night.",
           "partition_away": "Partitions that define away armed state.",
           "partition_night": "Partitions that define night armed state."
@@ -222,6 +234,11 @@
     }
   },
   "entity": {
+    "binary_sensor": {
+      "connection": {
+        "name": "Connection"
+      }
+    },
     "switch": {
       "bypass": {
         "name": "Bypass"

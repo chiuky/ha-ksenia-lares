@@ -50,6 +50,8 @@
                     "panel_pin": "Code PIN du panneau",
                     "scenario_disarm": "Scénario désarmement",
                     "scenario_away": "Scénario absent",
+                    "toggle_arm_scenario": "Scénario d'activation du bouton",
+                    "toggle_disarm_scenario": "Scénario de désactivation du bouton",
                     "scenario_night": "Scénario nuit (optionnel)",
                     "partition_away": "Partitions absent",
                     "partition_night": "Partitions nuit"
@@ -59,6 +61,8 @@
                     "panel_pin": "Code PIN utilisé en interne uniquement pour ce panneau (jamais affiché).",
                     "scenario_disarm": "Scénario utilisé pour le désarmement.",
                     "scenario_away": "Scénario utilisé pour l'armement absent.",
+                    "toggle_arm_scenario": "Scénario exécuté lorsque le panneau est désarmé.",
+                    "toggle_disarm_scenario": "Scénario exécuté lorsque le panneau est armé.",
                     "scenario_night": "Scénario utilisé pour l'armement nuit.",
                     "partition_away": "Partitions qui définissent l'état armé absent.",
                     "partition_night": "Partitions qui définissent l'état armé nuit."
@@ -86,6 +90,8 @@
                     "panel_pin": "Code PIN du panneau",
                     "scenario_disarm": "Scénario désarmement",
                     "scenario_away": "Scénario absent",
+                    "toggle_arm_scenario": "Scénario d'activation du bouton",
+                    "toggle_disarm_scenario": "Scénario de désactivation du bouton",
                     "scenario_night": "Scénario nuit (optionnel)",
                     "partition_away": "Partitions absent",
                     "partition_night": "Partitions nuit"
@@ -95,6 +101,8 @@
                     "panel_pin": "Code PIN utilisé en interne uniquement pour ce panneau (jamais affiché).",
                     "scenario_disarm": "Scénario utilisé pour le désarmement.",
                     "scenario_away": "Scénario utilisé pour l'armement absent.",
+                    "toggle_arm_scenario": "Scénario exécuté lorsque le panneau est désarmé.",
+                    "toggle_disarm_scenario": "Scénario exécuté lorsque le panneau est armé.",
                     "scenario_night": "Scénario utilisé pour l'armement nuit.",
                     "partition_away": "Partitions qui définissent l'état armé absent.",
                     "partition_night": "Partitions qui définissent l'état armé nuit."
@@ -108,6 +116,8 @@
                     "panel_pin": "Nouveau code PIN (optionnel)",
                     "scenario_disarm": "Scénario désarmement",
                     "scenario_away": "Scénario absent",
+                    "toggle_arm_scenario": "Scénario d'activation du bouton",
+                    "toggle_disarm_scenario": "Scénario de désactivation du bouton",
                     "scenario_night": "Scénario nuit (optionnel)",
                     "partition_away": "Partitions absent",
                     "partition_night": "Partitions nuit"
@@ -116,6 +126,8 @@
                     "panel_pin": "Laissez vide pour conserver le code PIN existant.",
                     "scenario_disarm": "Scénario utilisé pour le désarmement.",
                     "scenario_away": "Scénario utilisé pour l'armement absent.",
+                    "toggle_arm_scenario": "Scénario exécuté lorsque le panneau est désarmé.",
+                    "toggle_disarm_scenario": "Scénario exécuté lorsque le panneau est armé.",
                     "scenario_night": "Scénario utilisé pour l'armement nuit.",
                     "partition_away": "Partitions qui définissent l'état armé absent.",
                     "partition_night": "Partitions qui définissent l'état armé nuit."
@@ -134,6 +146,8 @@
                     "scan_interval_temperatures": "Intervalle de mise à jour températures (secondes)",
                     "scan_interval_outputs": "Intervalle de mise à jour sorties (secondes)",
                     "scenario_disarm": "Scénario désarmement",
+                    "toggle_arm_scenario": "Scénario d'activation du bouton",
+                    "toggle_disarm_scenario": "Scénario de désactivation du bouton",
                     "partition_away": "Partitions absent",
                     "scenario_away": "Scénario absent",
                     "partition_night": "Partitions nuit",
@@ -145,6 +159,8 @@
                     "scan_interval_temperatures": "Fréquence de mise à jour des capteurs de température (10-3600 secondes)",
                     "scan_interval_outputs": "Fréquence de mise à jour des interrupteurs de sortie (1-300 secondes)",
                     "scenario_disarm": "Sélectionnez le scénario à activer pour désarmer",
+                    "toggle_arm_scenario": "Scénario exécuté lorsque le panneau est désarmé",
+                    "toggle_disarm_scenario": "Scénario exécuté lorsque le panneau est armé",
                     "partition_away": "Sélectionnez toutes les partitions qui doivent être armées pour l'état absent",
                     "scenario_away": "Sélectionnez le scénario à activer pour l'armement absent",
                     "partition_night": "Sélectionnez toutes les partitions qui doivent être armées pour l'état nuit",
@@ -172,6 +188,8 @@
                     "panel_pin": "Code PIN du panneau",
                     "scenario_disarm": "Scénario désarmement",
                     "scenario_away": "Scénario absent",
+                    "toggle_arm_scenario": "Scénario d'activation du bouton",
+                    "toggle_disarm_scenario": "Scénario de désactivation du bouton",
                     "scenario_night": "Scénario nuit (optionnel)",
                     "partition_away": "Partitions absent",
                     "partition_night": "Partitions nuit"
@@ -181,6 +199,8 @@
                     "panel_pin": "Code PIN utilisé en interne uniquement pour ce panneau (jamais affiché).",
                     "scenario_disarm": "Scénario utilisé pour le désarmement.",
                     "scenario_away": "Scénario utilisé pour l'armement absent.",
+                    "toggle_arm_scenario": "Scénario exécuté lorsque le panneau est désarmé.",
+                    "toggle_disarm_scenario": "Scénario exécuté lorsque le panneau est armé.",
                     "scenario_night": "Scénario utilisé pour l'armement nuit.",
                     "partition_away": "Partitions qui définissent l'état armé absent.",
                     "partition_night": "Partitions qui définissent l'état armé nuit."
@@ -194,6 +214,8 @@
                     "panel_pin": "Nouveau code PIN (optionnel)",
                     "scenario_disarm": "Scénario désarmement",
                     "scenario_away": "Scénario absent",
+                    "toggle_arm_scenario": "Scénario d'activation du bouton",
+                    "toggle_disarm_scenario": "Scénario de désactivation du bouton",
                     "scenario_night": "Scénario nuit (optionnel)",
                     "partition_away": "Partitions absent",
                     "partition_night": "Partitions nuit"
@@ -202,6 +224,8 @@
                     "panel_pin": "Laissez vide pour conserver le code PIN existant.",
                     "scenario_disarm": "Scénario utilisé pour le désarmement.",
                     "scenario_away": "Scénario utilisé pour l'armement absent.",
+                    "toggle_arm_scenario": "Scénario exécuté lorsque le panneau est désarmé.",
+                    "toggle_disarm_scenario": "Scénario exécuté lorsque le panneau est armé.",
                     "scenario_night": "Scénario utilisé pour l'armement nuit.",
                     "partition_away": "Partitions qui définissent l'état armé absent.",
                     "partition_night": "Partitions qui définissent l'état armé nuit."
@@ -210,6 +234,11 @@
         }
     },
     "entity": {
+        "binary_sensor": {
+            "connection": {
+                "name": "Connexion"
+            }
+        },
         "switch": {
             "bypass": {
                 "name": "Bypass"
