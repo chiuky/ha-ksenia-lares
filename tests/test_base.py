@@ -1,5 +1,7 @@
 """Tests for the Lares protocol client."""
 
+from urllib.parse import parse_qs, urlsplit
+
 from lxml import etree
 import pytest
 
@@ -41,3 +43,5 @@ async def test_command_query_escapes_pin(monkeypatch):
     monkeypatch.setattr(client, "get", fake_get)
     assert await client.send_command("setMacro", "12&evil=1", {"macroId": 2})
     assert "pin=12%26evil%3D1" in paths[0]
+    query = parse_qs(urlsplit(paths[0]).query)
+    assert query["_"][0].isdigit()

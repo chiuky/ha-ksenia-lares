@@ -214,8 +214,8 @@ async def test_model_selection_descriptions_and_command_parameters(monkeypatch):
     await client.bypass_zone(0, "1234", False)
     await client.switch_output(1, "1234", True)
     await client.switch_output(1, "1234", False)
-    assert sent[0] == ("setMacro", "1234", {"macroId": 3})
-    assert sent[1] == ("setMacro", "1234", {"macroId": 1})
+    assert sent[0] == ("setMacro", "1234", {"macroId": 2})
+    assert sent[1] == ("setMacro", "1234", {"macroId": 0})
     assert sent[2][2] == {"zoneId": 1, "zoneValue": 1}
     assert sent[3][2] == {"zoneId": 1, "zoneValue": 0}
     assert sent[4][2] == {"outputId": 1, "outputValue": 255}

@@ -130,6 +130,29 @@ async def test_validate_input_closes_client_on_success_and_failure(monkeypatch, 
 
 
 @pytest.mark.asyncio
+async def test_panel_description_fetch_closes_client_on_success_and_failure(
+    monkeypatch,
+):
+    client = FakeClient()
+    client.async_close = AsyncMock()
+    monkeypatch.setattr(cf, "LaresBase", Mock(return_value=client))
+
+    assert await cf.async_get_panel_descriptions({}) == (
+        ["House", "Garage"],
+        ["Off", "Away", "Night"],
+    )
+    client.async_close.assert_awaited_once()
+
+    client = FakeClient()
+    client.scenario_descriptions = AsyncMock(side_effect=RuntimeError("offline"))
+    client.async_close = AsyncMock()
+    monkeypatch.setattr(cf, "LaresBase", Mock(return_value=client))
+    with pytest.raises(RuntimeError, match="offline"):
+        await cf.async_get_panel_descriptions({})
+    client.async_close.assert_awaited_once()
+
+
+@pytest.mark.asyncio
 async def test_config_flow_initial_form_and_validation_errors(monkeypatch):
     flow = cf.LaresConfigFlow()
     _flow_result(monkeypatch, flow)

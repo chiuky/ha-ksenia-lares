@@ -1,6 +1,7 @@
 """Base component for Lares."""
 
 import logging
+import time
 from urllib.parse import urlencode
 
 import aiohttp
@@ -287,12 +288,8 @@ class LaresBase:
         return self._scenario_descriptions
 
     async def activate_scenario(self, scenario: int, pin_code: str) -> bool:
-        """Activate a scenario by its zero-based position in the descriptions list.
-
-        Lares identifies scenarios starting at 1, while the integration uses
-        zero-based positions to index the descriptions and options XML lists.
-        """
-        params = {"macroId": scenario + 1}
+        """Activate a scenario by its zero-based position."""
+        params = {"macroId": scenario}
 
         return await self.send_command("setMacro", pin_code, params)
 
@@ -336,6 +333,7 @@ class LaresBase:
             "cmd": command,
             "pin": pin_code,
             "redirectPage": "/xml/cmd/cmdError.xml",
+            "_": time.time_ns() // 1_000_000,
             **params,
         }
         path = f"cmd/cmdOk.xml?{urlencode(query)}"

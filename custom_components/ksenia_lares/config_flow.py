@@ -3,8 +3,6 @@
 import logging
 from typing import Any
 
-import voluptuous as vol
-
 from homeassistant.config_entries import (
     ConfigEntry,
     ConfigFlow,
@@ -14,6 +12,7 @@ from homeassistant.config_entries import (
 from homeassistant.core import HomeAssistant, callback
 from homeassistant.exceptions import HomeAssistantError
 import homeassistant.helpers.config_validation as cv
+import voluptuous as vol
 
 from .base import LaresBase
 from .const import (
@@ -236,6 +235,19 @@ async def validate_input(hass: HomeAssistant, data: dict[str, Any]) -> dict[str,
     return {"title": info["name"], "id": info["id"]}
 
 
+async def async_get_panel_descriptions(
+    data: dict[str, Any],
+) -> tuple[list[str], list[str]]:
+    """Fetch panel choices and always close the temporary client session."""
+    client = LaresBase(data)
+    try:
+        partitions = await client.partition_descriptions()
+        scenarios = await client.scenario_descriptions()
+        return partitions, scenarios
+    finally:
+        await client.async_close()
+
+
 class LaresConfigFlow(ConfigFlow, domain=DOMAIN):
     """Handle a config flow for Ksenia Lares Alarm."""
 
@@ -246,7 +258,6 @@ class LaresConfigFlow(ConfigFlow, domain=DOMAIN):
         self._user_data: dict[str, Any] = {}
         self._scan_options: dict[str, Any] = {}
         self._panels: list[dict[str, Any]] = []
-        self._client: LaresBase | None = None
 
     @staticmethod
     @callback
@@ -285,7 +296,6 @@ class LaresConfigFlow(ConfigFlow, domain=DOMAIN):
 
             # Save connection data, proceed to scan intervals
             self._user_data = user_input
-            self._client = LaresBase(user_input)
             return await self.async_step_scan_intervals()
 
         return self.async_show_form(
@@ -332,8 +342,7 @@ class LaresConfigFlow(ConfigFlow, domain=DOMAIN):
             # Proceed to panel management (add more or finish)
             return await self.async_step_panels()
 
-        partitions = await self._client.partition_descriptions()
-        scenarios = await self._client.scenario_descriptions()
+        partitions, scenarios = await async_get_panel_descriptions(self._user_data)
 
         return self.async_show_form(
             step_id="first_panel",
@@ -416,8 +425,7 @@ class LaresConfigFlow(ConfigFlow, domain=DOMAIN):
                 self._panels.append(panel_def)
                 return await self.async_step_panels()
 
-        partitions = await self._client.partition_descriptions()
-        scenarios = await self._client.scenario_descriptions()
+        partitions, scenarios = await async_get_panel_descriptions(self._user_data)
 
         return self.async_show_form(
             step_id="add_panel",
@@ -486,8 +494,7 @@ class LaresConfigFlow(ConfigFlow, domain=DOMAIN):
             )
             return await self.async_step_panels()
 
-        partitions = await self._client.partition_descriptions()
-        scenarios = await self._client.scenario_descriptions()
+        partitions, scenarios = await async_get_panel_descriptions(self._user_data)
 
         return self.async_show_form(
             step_id="edit_panel",
@@ -507,7 +514,6 @@ class LaresOptionsFlowHandler(OptionsFlow):
         # OptionsFlow.config_entry is a read-only property populated by HA
         # after construction; keep the entry locally for use during init.
         self._config_entry = config_entry
-        self.client = LaresBase(config_entry.data)
         self._base_options: dict[str, Any] = {}
         self._panels: list[dict[str, Any]] = []
 
@@ -618,8 +624,9 @@ class LaresOptionsFlowHandler(OptionsFlow):
                 self._panels.append(panel_def)
                 return await self.async_step_panels()
 
-        partitions = await self.client.partition_descriptions()
-        scenarios = await self.client.scenario_descriptions()
+        partitions, scenarios = await async_get_panel_descriptions(
+            self._config_entry.data
+        )
 
         return self.async_show_form(
             step_id="add_panel",
@@ -685,8 +692,9 @@ class LaresOptionsFlowHandler(OptionsFlow):
             )
             return await self.async_step_panels()
 
-        partitions = await self.client.partition_descriptions()
-        scenarios = await self.client.scenario_descriptions()
+        partitions, scenarios = await async_get_panel_descriptions(
+            self._config_entry.data
+        )
 
         return self.async_show_form(
             step_id="edit_panel",
