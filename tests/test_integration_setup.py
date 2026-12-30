@@ -139,7 +139,7 @@ async def test_unload_closes_client_and_listener_only_after_all_platforms_unload
         DATA_UPDATE_LISTENER: listener,
     }
     fake_hass.config_entries.async_forward_entry_unload = AsyncMock(
-        side_effect=[True, False, True, True, True]
+        side_effect=[True, False, True, True, True, True]
     )
     assert not await integration.async_unload_entry(fake_hass, _entry())
     assert "entry" in fake_hass.data[DOMAIN]

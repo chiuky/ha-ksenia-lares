@@ -8,11 +8,15 @@ from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import (
     DATA_COORDINATOR,
+    DATA_FAULTS,
     DATA_PARTITIONS,
+    DATA_SIMS,
     DATA_TEMPERATURES,
     DOMAIN,
 )
+from .lares_fault_sensor import LaresFaultSensor
 from .lares_partition_sensor import LaresPartitionSensor
+from .lares_sim_sensor import LaresSimSensor
 from .lares_temperature_sensor import LaresTemperatureSensor
 
 _LOGGER = logging.getLogger(__name__)
@@ -59,6 +63,8 @@ async def async_setup_entry(
         )
         temperature_sensors = _add_lares_temperature_sensors(coordinator, device_info)
         partition_sensors.extend(temperature_sensors)
+        partition_sensors.extend(_add_lares_sim_sensors(coordinator, device_info))
+        partition_sensors.extend(_add_lares_fault_sensors(coordinator, device_info))
 
         if partition_sensors:
             _LOGGER.info(
@@ -96,6 +102,32 @@ async def async_setup_entry(
                     _LOGGER.warning("Error creating partition sensor %d: %s", idx, err)
                     continue
         return entities
+
+    def _add_lares_sim_sensors(coordinator, device_info: dict) -> list:
+        """Create one sensor for each SIM returned by the panel."""
+        sims = coordinator.data.get(DATA_SIMS) or []
+        return [
+            LaresSimSensor(coordinator, idx, device_info)
+            for idx, sim in enumerate(sims)
+            if sim is not None
+        ]
+
+    def _add_lares_fault_sensors(coordinator, device_info: dict) -> list:
+        """Create diagnostic sensors for the panel fault groups."""
+        names = {
+            "central": "Centrale",
+            "battery": "Batterie",
+            "power_supply": "Alimentazioni",
+            "gsm": "GSM",
+            "peripherals": "Periferiche",
+            "fuses": "Fusibili",
+        }
+        faults = coordinator.data.get(DATA_FAULTS) or {}
+        return [
+            LaresFaultSensor(coordinator, key, name, device_info)
+            for key, name in names.items()
+            if key in faults
+        ]
 
     def _add_lares_temperature_sensors(coordinator, device_info: dict) -> list:
         entities = []

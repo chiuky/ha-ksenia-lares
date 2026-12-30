@@ -1,5 +1,6 @@
 """Base component for Lares."""
 
+from datetime import UTC, datetime
 import logging
 import time
 from urllib.parse import urlencode
@@ -174,34 +175,69 @@ class LaresBase:
 
     async def temperatures(self) -> list[dict[str, str]] | None:
         """Get lares temperatures."""
+        status = await self.status()
+        return status["temperatures"] if status is not None else None
+
+    async def status(self) -> dict | None:
+        """Get temperatures and GSM/SIM status from the Lares status endpoint."""
         response = await self.get("state/laresStatus.xml")
         if response is None:
-            _LOGGER.warning("Failed to retrieve temperatures")
+            _LOGGER.warning("Failed to retrieve Lares status")
             return None
 
         try:
-            self._temperature_indoor = (
-                response.xpath("/laresStatus/temperature/indoor")[0]
-                .text.replace("C", "")
-                .strip()
-            )
-            self._temperature_outdoor = (
-                response.xpath("/laresStatus/temperature/outdoor")[0]
-                .text.replace("C", "")
-                .strip()
-            )
-            return [
+            temperatures = [
                 {
                     "description": "lares_temperature_indoor",
-                    "temperatureValue": float(self._temperature_indoor),
+                    "temperatureValue": float(
+                        response.xpath("/laresStatus/temperature/indoor")[0]
+                        .text.replace("C", "")
+                        .strip()
+                    ),
                 },
                 {
                     "description": "lares_temperature_outdoor",
-                    "temperatureValue": float(self._temperature_outdoor),
+                    "temperatureValue": float(
+                        response.xpath("/laresStatus/temperature/outdoor")[0]
+                        .text.replace("C", "")
+                        .strip()
+                    ),
                 },
             ]
+
+            gsm = response.find("gsm")
+            sims = []
+            if gsm is not None:
+                operator = gsm.findtext("operator")
+                signal = gsm.findtext("signalStrenght")
+                signal_strength = int(signal) if signal else None
+                for sim_id in (1, 2):
+                    sim = gsm.find(f"sim{sim_id}")
+                    if sim is None:
+                        continue
+                    credit = sim.findtext("credit")
+                    expiry = sim.findtext("expiry")
+                    expiry_timestamp = int(expiry) if expiry else 0
+                    sims.append(
+                        {
+                            "id": sim_id,
+                            "credit": int(credit) if credit else None,
+                            "expiry": (
+                                datetime.fromtimestamp(expiry_timestamp, tz=UTC)
+                                if expiry_timestamp
+                                else None
+                            ),
+                            "operator": operator,
+                            "signal_strength": signal_strength,
+                        }
+                    )
+
+            return {"temperatures": temperatures, "sims": sims}
         except (IndexError, AttributeError, TypeError) as err:
-            _LOGGER.error("Error parsing temperatures XML: %s", err)
+            _LOGGER.error("Error parsing Lares status XML: %s", err)
+            return None
+        except ValueError as err:
+            _LOGGER.error("Invalid numeric value in Lares status XML: %s", err)
             return None
 
     async def partitions(self) -> list[dict[str, str]] | None:
@@ -228,6 +264,123 @@ class LaresBase:
         except (AttributeError, TypeError) as err:
             _LOGGER.error("Error parsing partitions XML: %s", err)
             return None
+
+    async def faults(self) -> dict | None:
+        """Get current panel fault statuses."""
+        response = await self.get("faults/faults.xml")
+        if response is None:
+            _LOGGER.warning("Failed to retrieve Lares faults")
+            return None
+
+        try:
+            battery = response.find("battery")
+            power_supply = response.find("powerSupply")
+            gsm = response.find("gsm")
+            fuses = response.find("fuses")
+            bus_peripherals = response.findtext("busPeripherals")
+            panel_status = response.findtext("panelStatus")
+
+            battery_values = {
+                "low": self._xml_int(battery, "low"),
+                "bad": self._xml_int(battery, "bad"),
+                "voltage": self._xml_int(battery, "voltage"),
+            }
+            power_values = {
+                "no": self._xml_int(power_supply, "no"),
+                "ko": self._xml_int(power_supply, "ko"),
+                "low": self._xml_int(power_supply, "low"),
+                "voltage": self._xml_int(power_supply, "voltage"),
+            }
+            gsm_peripheral = gsm.find("peripheral") if gsm is not None else None
+            gsm_values = {
+                "network_ko": self._xml_int(gsm, "networkKo"),
+                "peripheral": gsm_peripheral.findtext("description")
+                if gsm_peripheral is not None
+                else None,
+                "peripheral_state": gsm_peripheral.findtext("state")
+                if gsm_peripheral is not None
+                else None,
+            }
+            fuse_values = {"ko": self._xml_int(fuses, "ko")}
+
+            return {
+                "central": {
+                    "status": "ok" if panel_status == "0" else "guasto",
+                    "panel_status": panel_status,
+                },
+                "battery": {
+                    "status": "ok"
+                    if not battery_values["low"] and not battery_values["bad"]
+                    else "guasto",
+                    **battery_values,
+                },
+                "power_supply": {
+                    "status": "ok"
+                    if not power_values["no"]
+                    and not power_values["ko"]
+                    and not power_values["low"]
+                    else "guasto",
+                    **power_values,
+                },
+                "gsm": {
+                    "status": "registrato alla rete"
+                    if gsm_values["network_ko"] == 0
+                    and gsm_values["peripheral_state"] == "OK_PERIPHERAL"
+                    else "guasto",
+                    **gsm_values,
+                },
+                "peripherals": {
+                    "status": "ok" if bus_peripherals == "OK" else "guasto",
+                    "bus_status": bus_peripherals,
+                },
+                "fuses": {
+                    "status": "ok" if not fuse_values["ko"] else "guasto",
+                    **fuse_values,
+                },
+            }
+        except (AttributeError, TypeError, ValueError) as err:
+            _LOGGER.error("Error parsing Lares faults XML: %s", err)
+            return None
+
+    async def logs(self) -> list[dict] | None:
+        """Get the recent event log from the Lares panel."""
+        response = await self.get("log/log60.xml")
+        if response is None:
+            _LOGGER.warning("Failed to retrieve Lares event log")
+            return None
+
+        try:
+            logs = []
+            for log in response.xpath("/logs/log"):
+                trace = log.find("trace")
+                if trace is None:
+                    continue
+                date = trace.findtext("data")
+                event_time = trace.findtext("time")
+                logs.append(
+                    {
+                        "id": int(trace.findtext("id")),
+                        "type": int(log.findtext("type")),
+                        "date": date,
+                        "time": event_time,
+                        "event": trace.findtext("event"),
+                        "generator": trace.findtext("generator"),
+                        "means": trace.findtext("means"),
+                        "timestamp": f"{date} {event_time}",
+                    }
+                )
+            return logs
+        except (AttributeError, TypeError, ValueError) as err:
+            _LOGGER.error("Error parsing Lares event log XML: %s", err)
+            return None
+
+    @staticmethod
+    def _xml_int(element, child: str) -> int | None:
+        """Read an integer child from an XML element."""
+        if element is None:
+            return None
+        value = element.findtext(child)
+        return int(value) if value else None
 
     async def partition_descriptions(self) -> list[str] | None:
         """Get available partitions."""

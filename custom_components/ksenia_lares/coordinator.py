@@ -1,6 +1,6 @@
 """The Ksenia Lares data update coordinator."""
 
-from asyncio import timeout
+from asyncio import Lock, timeout
 from datetime import timedelta
 import logging
 import time
@@ -10,8 +10,11 @@ from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, Upda
 
 from .base import LaresBase
 from .const import (
+    DATA_FAULTS,
+    DATA_LOGS,
     DATA_OUTPUTS,
     DATA_PARTITIONS,
+    DATA_SIMS,
     DATA_TEMPERATURES,
     DATA_ZONES,
     DEFAULT_TIMEOUT,
@@ -51,6 +54,7 @@ class LaresDataUpdateCoordinator(DataUpdateCoordinator):
         self._last_partitions_update: float | None = None
         self._last_temperatures_update: float | None = None
         self._last_outputs_update: float | None = None
+        self._log_refresh_lock = Lock()
 
     def _should_update(self, last_update: float | None, interval: int) -> bool:
         """Check if data should be updated based on interval."""
@@ -58,10 +62,26 @@ class LaresDataUpdateCoordinator(DataUpdateCoordinator):
             return True
         return time.monotonic() - last_update >= interval
 
+    async def async_refresh_logs(self) -> list[dict] | None:
+        """Fetch the event log only when explicitly requested."""
+        async with self._log_refresh_lock:
+            logs = await self.client.logs()
+            if logs is None:
+                return None
+
+            data = dict(self.data or {})
+            data[DATA_LOGS] = logs
+            self.async_set_updated_data(data)
+            seen_ids = getattr(self, "_seen_log_ids", set())
+            new_logs = [log for log in reversed(logs) if log.get("id") not in seen_ids]
+            seen_ids.update(log.get("id") for log in logs)
+            self._seen_log_ids = seen_ids
+            return new_logs
+
     async def _async_update_data(self) -> dict:
         """Fetch data from Ksenia Lares client."""
         try:
-            # Up to four endpoint requests can run sequentially on first refresh.
+            # Several endpoint requests can run sequentially on first refresh.
             async with timeout(DEFAULT_TIMEOUT * 4):
                 _LOGGER.debug("Fetching data from Lares device")
 
@@ -89,12 +109,14 @@ class LaresDataUpdateCoordinator(DataUpdateCoordinator):
 
                 # Update temperatures if interval passed
                 temperatures = self.data.get(DATA_TEMPERATURES) if self.data else None
+                sims = self.data.get(DATA_SIMS) if self.data else None
                 if self._should_update(
                     self._last_temperatures_update, self._scan_interval_temperatures
                 ):
-                    updated = await self.client.temperatures()
+                    updated = await self.client.status()
                     if updated is not None:
-                        temperatures = updated
+                        temperatures = updated["temperatures"]
+                        sims = updated["sims"]
                         self._last_temperatures_update = time.monotonic()
                         _LOGGER.debug("Updated temperatures data")
 
@@ -108,6 +130,8 @@ class LaresDataUpdateCoordinator(DataUpdateCoordinator):
                         outputs = updated
                         self._last_outputs_update = time.monotonic()
                         _LOGGER.debug("Updated outputs data")
+
+                faults = await self.client.faults()
 
                 # Validate that we got some data
                 if zones is None and partitions is None:
@@ -125,6 +149,8 @@ class LaresDataUpdateCoordinator(DataUpdateCoordinator):
                     DATA_ZONES: zones,
                     DATA_PARTITIONS: partitions,
                     DATA_TEMPERATURES: temperatures,
+                    DATA_SIMS: sims,
+                    DATA_FAULTS: faults,
                     DATA_OUTPUTS: outputs,
                 }
         except TimeoutError as err:

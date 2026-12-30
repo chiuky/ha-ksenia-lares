@@ -15,8 +15,10 @@ from custom_components.ksenia_lares import (
 )
 from custom_components.ksenia_lares.const import (
     DATA_COORDINATOR,
+    DATA_FAULTS,
     DATA_OUTPUTS,
     DATA_PARTITIONS,
+    DATA_SIMS,
     DATA_TEMPERATURES,
     DATA_ZONES,
     DOMAIN,
@@ -55,7 +57,6 @@ def _setup(hass, data):
     return coordinator, entry, added.append
 
 
-@pytest.mark.asyncio
 async def test_diagnostics_exclude_credentials_and_device_url():
     coordinator = SimpleNamespace(
         client=SimpleNamespace(_model="48IP"),
@@ -83,7 +84,6 @@ async def test_diagnostics_exclude_credentials_and_device_url():
     assert result["coordinator"]["data_counts"][DATA_ZONES] == 2
 
 
-@pytest.mark.asyncio
 async def test_alarm_platform_falls_back_to_legacy_panel(hass):
     coordinator, entry, add = _setup(
         hass, {DATA_PARTITIONS: [{"status": "DISARMED"}], DATA_ZONES: []}
@@ -118,9 +118,10 @@ async def test_button_platform_adds_scenarios_and_panel_toggles(hass):
     entry.options = {"alarm_panels": [{"panel_name": "Main", "panel_pin": "1234"}]}
     added = []
     await button.async_setup_entry(hass, entry, added.extend)
-    assert len(added) == 2
-    assert added[0].name == "Off"
-    assert added[1].unique_id == "lares_toggle_panel_main"
+    assert len(added) == 3
+    assert added[0].name == "Aggiorna log"
+    assert added[1].name == "Off"
+    assert added[2].unique_id == "lares_toggle_panel_main"
 
 
 @pytest.mark.asyncio
@@ -139,6 +140,26 @@ async def test_sensor_platform_adds_partition_and_temperature_entities(hass):
     await sensor.async_setup_entry(hass, entry, added.extend)
     assert len(added) == 2
     assert [entity.name for entity in added] == ["House", "Indoor"]
+
+
+@pytest.mark.asyncio
+async def test_sensor_platform_adds_sim_entities(hass):
+    _, entry, _ = _setup(
+        hass,
+        {
+            DATA_PARTITIONS: [],
+            DATA_TEMPERATURES: [],
+            DATA_SIMS: [
+                {"id": 1, "credit": 0},
+                {"id": 2, "credit": 10},
+            ],
+        },
+    )
+    added = []
+    await sensor.async_setup_entry(hass, entry, added.extend)
+    assert [entity.name for entity in added] == ["SIM 1", "SIM 2"]
+    assert added[0].native_value == 0
+    assert added[1].unique_id == "lares_sim_panel_2"
 
 
 @pytest.mark.asyncio
@@ -237,3 +258,23 @@ async def test_platforms_handle_empty_data_and_no_zone_descriptions(hass):
     switch_entities = []
     await switch.async_setup_entry(hass, entry, switch_entities.extend)
     assert switch_entities == []
+
+
+@pytest.mark.asyncio
+async def test_sensor_platform_adds_fault_entities(hass):
+    _, entry, _ = _setup(
+        hass,
+        {
+            DATA_PARTITIONS: [],
+            DATA_TEMPERATURES: [],
+            DATA_FAULTS: {
+                "central": {"status": "ok"},
+                "gsm": {"status": "registrato alla rete", "network_ko": 0},
+            },
+        },
+    )
+    added = []
+    await sensor.async_setup_entry(hass, entry, added.extend)
+    assert [entity.name for entity in added] == ["Centrale", "GSM"]
+    assert added[0].native_value == "ok"
+    assert added[1].extra_state_attributes["network_ko"] == 0

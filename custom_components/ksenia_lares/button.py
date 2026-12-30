@@ -7,6 +7,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.helpers.entity_platform import AddEntitiesCallback
 
 from .const import DATA_COORDINATOR, DOMAIN
+from .lares_log_button import LaresLogRefreshButton
 from .lares_scenario_button import LaresScenarioButton
 from .lares_toggle_button import async_setup_toggle_buttons
 
@@ -33,7 +34,7 @@ async def async_setup_entry(
         config_entry.data.get("automation_pin"),
     )
 
-    entities = []
+    entities = [LaresLogRefreshButton(coordinator, device_info)]
     if scenarios and descriptions:
         for scenario in scenarios:
             scenario_id = int(scenario["id"])

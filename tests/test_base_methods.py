@@ -146,6 +146,21 @@ async def test_temperature_and_scenario_parsers(monkeypatch):
     values = await client.temperatures()
     assert values[0]["temperatureValue"] == 21.5
 
+    response = etree.fromstring(
+        b"<laresStatus><temperature><indoor>17.3 C</indoor><outdoor>11.3 C</outdoor>"
+        b"</temperature><gsm><operator>I TIM</operator><signalStrenght>15</signalStrenght>"
+        b"<sim1><credit>0</credit><expiry>1811289835</expiry></sim1>"
+        b"<sim2><credit>4294967295</credit><expiry>0</expiry></sim2>"
+        b"</gsm></laresStatus>"
+    )
+    client.get = AsyncMock(return_value=response)
+    status = await client.status()
+    assert status["sims"][0]["credit"] == 0
+    assert status["sims"][0]["operator"] == "I TIM"
+    assert status["sims"][0]["signal_strength"] == 15
+    assert status["sims"][0]["expiry"] is not None
+    assert status["sims"][1]["expiry"] is None
+
     scenarios = etree.fromstring(
         b"<scenariosOptions><scenario><abil>TRUE</abil><nopin>FALSE</nopin></scenario>"
         b"<scenario><abil>FALSE</abil><nopin>TRUE</nopin></scenario></scenariosOptions>"
@@ -325,3 +340,54 @@ class SimpleClosedSession:
     """A session that was already closed."""
 
     closed = True
+
+
+@pytest.mark.asyncio
+async def test_fault_parser_maps_panel_statuses():
+    client = _client()
+    client.get = AsyncMock(
+        return_value=etree.fromstring(
+            b"<faults><battery><low>0</low><bad>0</bad><voltage>56267</voltage></battery>"
+            b"<powerSupply><no>0</no><ko>0</ko><low>0</low><voltage>58029</voltage></powerSupply>"
+            b"<gsm><peripheral><description>Gemino</description><state>OK_PERIPHERAL</state>"
+            b"</peripheral><networkKo>0</networkKo></gsm><fuses><ko>0</ko></fuses>"
+            b"<busPeripherals>OK</busPeripherals><panelStatus>0</panelStatus></faults>"
+        )
+    )
+
+    faults = await client.faults()
+
+    assert faults["central"]["status"] == "ok"
+    assert faults["battery"]["status"] == "ok"
+    assert faults["power_supply"]["status"] == "ok"
+    assert faults["gsm"]["status"] == "registrato alla rete"
+    assert faults["peripherals"]["status"] == "ok"
+    assert faults["fuses"]["status"] == "ok"
+
+
+@pytest.mark.asyncio
+async def test_log_parser_returns_latest_event_details():
+    client = _client()
+    client.get = AsyncMock(
+        return_value=etree.fromstring(
+            b"<logs><log><type>2</type><trace><id>1990</id>"
+            b"<time>23:06:50</time><data>30/12/2026</data>"
+            b"<event>Luci esterne OFF</event><generator/><means>Tastiera ERGO Angelo</means>"
+            b"</trace></log></logs>"
+        )
+    )
+
+    logs = await client.logs()
+
+    assert logs == [
+        {
+            "id": 1990,
+            "type": 2,
+            "date": "30/12/2026",
+            "time": "23:06:50",
+            "event": "Luci esterne OFF",
+            "generator": "",
+            "means": "Tastiera ERGO Angelo",
+            "timestamp": "30/12/2026 23:06:50",
+        }
+    ]

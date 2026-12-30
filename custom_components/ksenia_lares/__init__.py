@@ -127,11 +127,18 @@ async def async_setup_entry(hass: HomeAssistant, entry: ConfigEntry) -> bool:
     registry = er.async_get(hass)
     for entity in list(registry.entities.values()):
         if (
-            entity.domain == "script"
-            and entity.unique_id.startswith("ksenia_lares_toggle_")
-        ) or (
-            entity.domain == "button"
-            and entity.unique_id == f"lares_toggle_{device_id}"
+            (
+                entity.domain == "script"
+                and entity.unique_id.startswith("ksenia_lares_toggle_")
+            )
+            or (
+                entity.domain == "button"
+                and entity.unique_id == f"lares_toggle_{device_id}"
+            )
+            or (
+                entity.domain in {"event", "sensor"}
+                and entity.unique_id == f"lares_log_{device_id}"
+            )
         ):
             registry.async_remove(entity.entity_id)
     for key in list(registry.deleted_entities):
