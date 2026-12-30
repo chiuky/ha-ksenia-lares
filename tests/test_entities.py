@@ -253,13 +253,13 @@ async def test_alarm_panel_rejects_unready_arming_and_bad_commands(hass):
         ["Off", "Arm"],
         _panel(**{CONF_PARTITION_NIGHT: []}),
     )
-    with pytest.raises(HomeAssistantError, match="active zones"):
-        await panel.async_alarm_arm_away()
+    await panel.async_alarm_arm_away()
+    coordinator.client.activate_scenario.assert_awaited_with(1, "1234")
+    coordinator.data[DATA_PARTITIONS][0]["status"] = PARTITION_STATUS_DISARMED
     coordinator.last_update_success = False
     with pytest.raises(HomeAssistantError, match="not connected"):
         await panel.async_alarm_arm_away()
     coordinator.last_update_success = True
-    coordinator.data[DATA_ZONES][0]["status"] = ZONE_STATUS_NORMAL
     coordinator.client.activate_scenario.return_value = False
     with pytest.raises(HomeAssistantError, match="rejected scenario"):
         await panel.async_alarm_arm_away()
@@ -372,28 +372,6 @@ async def test_alarm_panel_command_validation_and_exception_translation(hass):
 
 
 @pytest.mark.asyncio
-async def test_alarm_arm_checks_state_and_limits_reported_active_zones(hass):
-    coordinator = _coordinator(
-        hass,
-        {
-            DATA_PARTITIONS: [{"status": PARTITION_STATUS_DISARMED}],
-            DATA_ZONES: [{"status": ZONE_STATUS_ALARM}] * 6,
-        },
-    )
-    panel = LaresAlarmControlPanelEntity(
-        coordinator,
-        _device(),
-        ["House"],
-        ["Off", "Arm"],
-        _panel(**{CONF_PARTITION_NIGHT: []}),
-    )
-    with pytest.raises(
-        HomeAssistantError, match="active zones Zone 1, Zone 2, Zone 3, Zone 4, Zone 5"
-    ):
-        await panel.async_alarm_arm_away()
-    assert panel.alarm_state is AlarmControlPanelState.DISARMED
-
-
 @pytest.mark.asyncio
 async def test_toggle_button_dispatches_alarm_service(hass, monkeypatch):
     from custom_components.ksenia_lares import lares_toggle_button as module

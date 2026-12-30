@@ -21,14 +21,12 @@ from .const import (
     CONF_SCENARIO_DISARM,
     CONF_SCENARIO_NIGHT,
     DATA_PARTITIONS,
-    DATA_ZONES,
     DOMAIN,
     PARTITION_STATUS_ALARM,
     PARTITION_STATUS_ARMED,
     PARTITION_STATUS_ARMED_IMMEDIATE,
     PARTITION_STATUS_ARMING,
     PARTITION_STATUS_PENDING,
-    ZONE_STATUS_ALARM,
 )
 from .coordinator import LaresDataUpdateCoordinator
 
@@ -154,7 +152,7 @@ class LaresAlarmControlPanelEntity(CoordinatorEntity, AlarmControlPanelEntity):
         await self.__command(CONF_SCENARIO_NIGHT, code)
 
     def __raise_if_not_ready_to_arm(self) -> None:
-        """Reject arming when the panel or a zone is not ready."""
+        """Reject arming when the panel is not ready."""
         if not self.coordinator.last_update_success:
             raise HomeAssistantError("Lares panel is not connected")
 
@@ -163,23 +161,6 @@ class LaresAlarmControlPanelEntity(CoordinatorEntity, AlarmControlPanelEntity):
             raise HomeAssistantError(
                 f"Cannot arm Lares panel while it is in state '{state.value}'"
             )
-
-        zones = self.coordinator.data.get(DATA_ZONES, [])
-        active_zones = [
-            self._zone_name(idx)
-            for idx, zone in enumerate(zones)
-            if zone and zone.get("status") == ZONE_STATUS_ALARM
-        ]
-        if active_zones:
-            names = ", ".join(active_zones[:5])
-            suffix = "..." if len(active_zones) > 5 else ""
-            raise HomeAssistantError(
-                f"Cannot arm Lares panel: active zones {names}{suffix}"
-            )
-
-    def _zone_name(self, idx: int) -> str:
-        """Return a readable zone name for pre-check errors."""
-        return f"Zone {idx + 1}"
 
     async def async_alarm_arm_home(self, code: str | None = None) -> None:
         """Send arm home command (not supported)."""
