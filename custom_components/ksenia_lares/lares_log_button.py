@@ -44,12 +44,13 @@ class LaresLogRefreshButton(CoordinatorEntity, ButtonEntity):
                 )
                 if value
             )
+            message = f"{event} · {details or 'Dettagli non disponibili'}"
             await self.hass.services.async_call(
                 "logbook",
                 "log",
                 {
                     "name": event,
-                    "message": details or event,
+                    "message": message,
                     "domain": "ksenia_lares",
                     "entity_id": self.entity_id,
                 },
