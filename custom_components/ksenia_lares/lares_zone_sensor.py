@@ -4,12 +4,19 @@ from homeassistant.components.binary_sensor import BinarySensorEntity
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DATA_ZONES, ZONE_STATUS_ALARM, ZONE_STATUS_NOT_USED
+from .coordinator import LaresDataUpdateCoordinator
 
 
 class LaresZoneSensor(CoordinatorEntity, BinarySensorEntity):
     """Implement a Lares door/window/motion sensor."""
 
-    def __init__(self, coordinator, idx, description, device_info) -> None:
+    def __init__(
+        self,
+        coordinator: LaresDataUpdateCoordinator,
+        idx: int,
+        description: str,
+        device_info: dict,
+    ) -> None:
         """Initialize the sensor."""
         super().__init__(coordinator)
 
@@ -19,6 +26,7 @@ class LaresZoneSensor(CoordinatorEntity, BinarySensorEntity):
 
         self._attr_device_info = device_info
         self._attr_device_class = "motion"
+        self._attr_has_entity_name = True
 
         # Hide sensor if it is indicated as not used
         is_used = (
@@ -32,7 +40,8 @@ class LaresZoneSensor(CoordinatorEntity, BinarySensorEntity):
     @property
     def unique_id(self) -> str:
         """Return Unique ID string."""
-        return f"lares_zone_{self._idx}"
+        device_id = next(iter(self._attr_device_info["identifiers"]))[1]
+        return f"lares_zone_{device_id}_{self._idx}"
 
     @property
     def name(self) -> str:

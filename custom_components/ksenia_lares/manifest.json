@@ -3,13 +3,13 @@
   "name": "Ksenia Lares Alarm",
   "codeowners": ["@chiuky"],
   "config_flow": true,
-  "dependencies": [],
+  "dependencies": ["logbook"],
   "documentation": "https://github.com/chiuky/ha-ksenia-lares",
   "homekit": {},
   "iot_class": "local_polling",
   "issue_tracker": "https://github.com/chiuky/ha-ksenia-lares/issues",
-  "requirements": ["lxml>=5.1.0", "getmac==0.9.4"],
+  "requirements": ["lxml>=6.2.1", "getmac>=0.9.6"],
   "ssdp": [],
   "zeroconf": [],
-  "version": "2.0.4"
+  "version": "2.0.7"
 }

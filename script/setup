@@ -1,4 +1,4 @@
-#!/usr/bin/env bash
+#!/bin/sh
 # Setups the repository.
 
 # Stop on errors
@@ -16,20 +16,59 @@ fi
 
 mkdir -p config
 
-if [ ! -n "$VIRTUAL_ENV" ]; then
-  if [ -x "$(command -v uv)" ]; then
-    uv venv venv
-  else
-    python3 -m venv venv
+# Use the pre-created container environment when present, otherwise keep the
+# host environment inside the repository so VS Code can discover it.
+VENV=${HA_VENV:-"$PWD/.venv"}
+if [ "${VIRTUAL_ENV:-}" != "$VENV" ]; then
+  if [ ! -x "$VENV/bin/python" ]; then
+    python3 -m venv "$VENV"
   fi
-  source venv/bin/activate
+  . "$VENV/bin/activate"
 fi
 
-if ! [ -x "$(command -v uv)" ]; then
-  python3 -m pip install uv
+if ! command -v uv >/dev/null 2>&1; then
+  python -m pip install uv
 fi
 
-script/bootstrap
+if [ "${1:-}" != "--skip-bootstrap" ]; then
+  script/bootstrap
+fi
 
-pre-commit install
+# Home Assistant loads this integration from config/custom_components. An
+# editable package install adds a second loader path and can become stale when
+# the checkout moves between host and Dev Container.
+if uv pip show ha-ksenia-lares >/dev/null 2>&1; then
+  uv pip uninstall ha-ksenia-lares
+fi
+uv pip check
+
+if ! command -v ffmpeg >/dev/null 2>&1; then
+  echo "FFmpeg non trovato nel PATH. Installalo prima di usare Home Assistant: brew install ffmpeg" >&2
+fi
+
+if ! "$VENV/bin/python" -c 'from turbojpeg import TurboJPEG; TurboJPEG()' >/dev/null 2>&1; then
+  echo "libturbojpeg non disponibile. Su macOS installala con: brew install jpeg-turbo" >&2
+fi
+
+"$VENV/bin/python" -m pre_commit install --hook-type pre-commit
+
+# The host and Dev Container share .git/hooks, but not their Python paths.
+# Git runs pre-commit from the worktree root. Keep the generated hook's
+# arguments, legacy hook handling and PATH fallback intact.
+"$VENV/bin/python" - "$(git rev-parse --git-path hooks/pre-commit)" <<'PY'
+from pathlib import Path
+import re
+import sys
+
+hook = Path(sys.argv[1])
+updated, count = re.subn(
+    r"^INSTALL_PYTHON=.*$",
+    'INSTALL_PYTHON="${HA_VENV:-$PWD/.venv}/bin/python"',
+    hook.read_text(),
+    flags=re.MULTILINE,
+)
+if count != 1:
+    sys.exit("Unexpected pre-commit hook format, check INSTALL_PYTHON in script/setup")
+hook.write_text(updated)
+PY
 

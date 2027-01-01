@@ -1,0 +1,20 @@
+#!/bin/sh
+set -eu
+
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")/.." && pwd)
+VENV=${HA_VENV:-"$ROOT/.venv"}
+PYTHON="$VENV/bin/python"
+
+if [ ! -x "$PYTHON" ]; then
+  echo "Ambiente Python non trovato in $VENV. Esegui prima: script/setup" >&2
+  exit 1
+fi
+
+if [ ! -f "$ROOT/config/configuration.yaml" ]; then
+  echo "Configurazione Home Assistant mancante: $ROOT/config/configuration.yaml" >&2
+  exit 1
+fi
+
+cd "$ROOT"
+echo "Home Assistant sarà disponibile su http://localhost:8123 (Ctrl+C per fermarlo)"
+exec "$PYTHON" -m homeassistant --debug -c "$ROOT/config"

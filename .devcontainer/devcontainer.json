@@ -2,17 +2,20 @@
   "name": "Home Assistant Dev",
   "context": "..",
   "dockerFile": "../Dockerfile.dev",
-  "postCreateCommand": "git config --global --add safe.directory ${containerWorkspaceFolder} && script/setup",
-  "postStartCommand": "script/bootstrap",
-
+  "postCreateCommand": "git config --global --add safe.directory ${containerWorkspaceFolder} && script/setup --skip-bootstrap",
   "containerEnv": {
-    "PYTHONASYNCIODEBUG": "1"
+    "PYTHONASYNCIODEBUG": "1",
+    "HA_VENV": "/home/vscode/.local/ha-venv"
   },
   "features": {
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  // Port 5683 udp is used by Shelly integration
-  "appPort": ["8123:8123", "5683:5683/udp"],
+  "appPort": [
+    "8123:8123"
+  ],
+  "forwardPorts": [
+    1455
+  ],
   "runArgs": [
     "-e",
     "GIT_EDITOR=code --wait",
@@ -22,50 +25,70 @@
   "customizations": {
     "vscode": {
       "extensions": [
-        "charliermarsh.ruff",
-        "ms-python.pylint",
+        "ms-python.python",
         "ms-python.vscode-pylance",
-        "visualstudioexptteam.vscodeintellicode",
+        "ms-python.debugpy",
+        "ms-python.pylint",
+        "charliermarsh.ruff",
+        "usernamehw.errorlens",
+        "tamasfe.even-better-toml",
+        "openai.chatgpt",
+        "keesschollaart.vscode-home-assistant",
         "redhat.vscode-yaml",
+        "eamodio.gitlens",
+        "github.copilot",
+        "github.copilot-chat",
+        "github.vscode-pull-request-github",
+        "letmaik.git-tree-compare",
+        "aaron-bond.better-comments",
+        "wayou.vscode-todo-highlight",
+        "sleistner.vscode-fileutils",
+        "hbenl.vscode-test-explorer",
+        "ryanluker.vscode-coverage-gutters",
         "esbenp.prettier-vscode",
-        "GitHub.vscode-pull-request-github",
-        "GitHub.copilot"
+        "hediet.vscode-drawio"
       ],
-      // Please keep this file in sync with settings in home-assistant/.vscode/settings.default.json
+      // Keep these project settings aligned with .vscode/settings.json.
       "settings": {
-        "python.experiments.optOutFrom": ["pythonTestAdapter"],
-        "python.defaultInterpreterPath": "/home/vscode/.local/ha-venv/bin/python",
-        "python.pythonPath": "/home/vscode/.local/ha-venv/bin/python",
-        "python.terminal.activateEnvInCurrentTerminal": true,
-        "python.testing.pytestArgs": ["--no-cov"],
-        "pylint.importStrategy": "fromEnvironment",
-        "editor.formatOnPaste": false,
-        "editor.formatOnSave": true,
-        "editor.formatOnType": true,
-        "files.trimTrailingWhitespace": true,
-        "terminal.integrated.profiles.linux": {
-          "zsh": {
-            "path": "/usr/bin/zsh"
-          }
-        },
-        "terminal.integrated.defaultProfile.linux": "zsh",
-        "yaml.customTags": [
-          "!input scalar",
-          "!secret scalar",
-          "!include_dir_named scalar",
-          "!include_dir_list scalar",
-          "!include_dir_merge_list scalar",
-          "!include_dir_merge_named scalar"
+        "python.analysis.include": [
+          "custom_components/ksenia_lares/**/*.py",
+          "tests/**/*.py"
         ],
-        "[python]": {
-          "editor.defaultFormatter": "charliermarsh.ruff"
-        },
         "json.schemas": [
           {
-            "fileMatch": ["homeassistant/components/*/manifest.json"],
-            "url": "${containerWorkspaceFolder}/script/json_schemas/manifest_schema.json"
+            "fileMatch": [
+              "custom_components/ksenia_lares/manifest.json"
+            ],
+            "url": "https://raw.githubusercontent.com/home-assistant/core/dev/homeassistant/script/json_schemas/manifest_schema.json"
           }
-        ]
+        ],
+        "files.watcherExclude": {
+          "**/.venv/**": true,
+          "**/.local/ha-venv/**": true,
+          "**/__pycache__/**": true,
+          "**/.pytest_cache/**": true,
+          "config/.storage/**": true,
+          "config/home-assistant_v2.db*": true,
+          "config/*.log*": true
+        },
+        "files.trimTrailingWhitespace": true,
+        "editor.formatOnSave": true,
+        "python.testing.pytestEnabled": true,
+        "python.testing.pytestArgs": [
+          "tests",
+          "--no-cov"
+        ],
+        "python.testing.autoTestDiscoverOnSaveEnabled": true,
+        "python.defaultInterpreterPath": "/home/vscode/.local/ha-venv/bin/python",
+        "[python]": {
+          "editor.defaultFormatter": "charliermarsh.ruff",
+          "editor.formatOnSave": true,
+          "editor.formatOnSaveMode": "file",
+          "editor.codeActionsOnSave": {
+            "source.organizeImports": "always"
+          }
+        },
+        "ruff.configurationPreference": "filesystemFirst"
       }
     }
   }

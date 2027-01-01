@@ -1,0 +1,60 @@
+{
+    "python.analysis.include": [
+        "custom_components/ksenia_lares/**/*.py",
+        "tests/**/*.py"
+    ],
+    "json.schemas": [
+        {
+            "fileMatch": [
+                "custom_components/ksenia_lares/manifest.json"
+            ],
+            "url": "https://raw.githubusercontent.com/home-assistant/core/dev/homeassistant/script/json_schemas/manifest_schema.json"
+        }
+    ],
+    "python.analysis.autoImportCompletions": true,
+    "files.watcherExclude": {
+        "**/.venv/**": true,
+        "**/.local/ha-venv/**": true,
+        "**/__pycache__/**": true,
+        "**/.pytest_cache/**": true,
+        "config/.storage/**": true,
+        "config/home-assistant_v2.db*": true,
+        "config/*.log*": true
+    },
+    "files.trimTrailingWhitespace": true,
+    "editor.formatOnSave": true,
+    "editor.codeActionsOnSave": {
+        "source.organizeImports": "explicit"
+    },
+    "python.testing.pytestEnabled": true,
+    "python.testing.pytestArgs": [
+        "tests",
+        "--no-cov"
+    ],
+    "python.testing.autoTestDiscoverOnSaveEnabled": true,
+    "[python]": {
+        "editor.defaultFormatter": "charliermarsh.ruff",
+        "editor.formatOnSave": true,
+        "editor.formatOnSaveMode": "file",
+        "editor.codeActionsOnSave": {
+            "source.organizeImports": "always"
+        }
+    },
+    "[toml]": {
+        "editor.defaultFormatter": "tamasfe.even-better-toml",
+        "editor.formatOnSave": true
+    },
+    "ruff.configurationPreference": "filesystemFirst",
+    "ruff.enable": true,
+    "ruff.lint.enable": true,
+    "editor.defaultFormatter": "charliermarsh.ruff",
+    "yaml.customTags": [
+        "!input scalar",
+        "!secret scalar",
+        "!include_dir_named scalar",
+        "!include_dir_list scalar",
+        "!include_dir_merge_list scalar",
+        "!include_dir_merge_named scalar"
+    ],
+    "python-envs.defaultEnvManager": "ms-python.python:venv"
+}

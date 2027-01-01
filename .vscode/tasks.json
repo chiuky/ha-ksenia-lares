@@ -2,46 +2,46 @@
     "version": "2.0.0",
     "tasks": [
         {
-            "label": "copy to Home Assistant", // Nome del task
+            "label": "Home Assistant: Run locally",
             "type": "shell",
-            "command": "powershell",
-            "args": [
-                "-NoProfile",
-                "-ExecutionPolicy",
-                "Bypass",
-                "-File",
-                "${workspaceFolder}/.vscode/copy_folder.ps1", // Percorso dello script
-                "-sourcePath",
-                "C:/Users/Donato Chiuchiolo/workspace-personal/ha-ksenia-lares/custom_components/ksenia_lares",// Percorso source
-                "-destinationPath",
-                "C:/Users/Donato Chiuchiolo/workspace-personal/homeassistant-core@chiuky/homeassistant/components/ksenia_lares"// Percorso destinazione
-            ],
+            "command": "${workspaceFolder}/script/run-homeassistant",
             "problemMatcher": [],
             "presentation": {
-                "reveal": "always", // Mostra sempre l'output nel terminale
+                "reveal": "always",
+                "panel": "dedicated"
+            }
+        },
+        {
+            "label": "Python: Ruff Format",
+            "type": "shell",
+            "command": "${command:python.interpreterPath}",
+            "args": ["-m", "ruff", "format", "custom_components/ksenia_lares", "tests"],
+            "problemMatcher": [],
+            "group": "build",
+            "presentation": {
+                "reveal": "always",
                 "panel": "shared"
             }
         },
         {
-            "label": "copy to ha-ksenia-lares", // Nome del task
+            "label": "Python: Ruff Check",
             "type": "shell",
-            "command": "powershell",
-            "args": [
-                "-NoProfile",
-                "-ExecutionPolicy",
-                "Bypass",
-                "-File",
-                "${workspaceFolder}/.vscode/copy_folder.ps1", // Percorso dello script
-                "-sourcePath",
-                "C:/Users/Donato Chiuchiolo/workspace-personal/homeassistant-core@chiuky/homeassistant/components/ksenia_lares",// Percorso source
-                "-destinationPath",
-                "C:/Users/Donato Chiuchiolo/workspace-personal/ha-ksenia-lares/custom_components/ksenia_lares"// Percorso destinazione
-            ],
+            "command": "${command:python.interpreterPath}",
+            "args": ["-m", "ruff", "check", "custom_components/ksenia_lares", "tests"],
             "problemMatcher": [],
+            "group": "build",
             "presentation": {
-                "reveal": "always", // Mostra sempre l'output nel terminale
+                "reveal": "always",
                 "panel": "shared"
             }
+        },
+        {
+            "label": "Python: Ruff Fix",
+            "type": "shell",
+            "command": "${command:python.interpreterPath}",
+            "args": ["-m", "ruff", "check", "custom_components/ksenia_lares", "tests", "--fix"],
+            "problemMatcher": [],
+            "group": "build"
         }
     ]
 }
