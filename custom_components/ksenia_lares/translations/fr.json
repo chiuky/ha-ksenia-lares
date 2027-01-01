@@ -1,4 +1,15 @@
 {
+    "common": {
+        "logbook": {
+            "event_missing": "Non spécifié",
+            "generator_missing": "Non spécifié",
+            "means_missing": "Non spécifié",
+            "timestamp_missing": "Indisponible",
+            "event_label": "Événement",
+            "generator_label": "Générateur",
+            "means_label": "Actionneur"
+        }
+    },
     "config": {
         "abort": {
             "already_configured": "L'appareil est déjà configuré"
@@ -242,6 +253,11 @@
         "switch": {
             "bypass": {
                 "name": "Bypass"
+            }
+        },
+        "button": {
+            "log_refresh": {
+                "name": "Actualiser le journal"
             }
         }
     }

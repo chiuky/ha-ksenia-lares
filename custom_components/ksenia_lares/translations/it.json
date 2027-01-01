@@ -1,4 +1,15 @@
 {
+    "common": {
+        "logbook": {
+            "event_missing": "Non specificato",
+            "generator_missing": "Non specificato",
+            "means_missing": "Non specificato",
+            "timestamp_missing": "Non disponibile",
+            "event_label": "Evento",
+            "generator_label": "Generatore",
+            "means_label": "Attuatore"
+        }
+    },
     "config": {
         "abort": {
             "already_configured": "Il dispositivo è già configurato"
@@ -240,6 +251,11 @@
         "switch": {
             "bypass": {
                 "name": "Esclusione"
+            }
+        },
+        "button": {
+            "log_refresh": {
+                "name": "Aggiorna log"
             }
         }
     }

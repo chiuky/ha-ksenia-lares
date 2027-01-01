@@ -1,4 +1,15 @@
 {
+  "common": {
+    "logbook": {
+      "event_missing": "Not specified",
+      "generator_missing": "Not specified",
+      "means_missing": "Not specified",
+      "timestamp_missing": "Not available",
+      "event_label": "Event",
+      "generator_label": "Generator",
+      "means_label": "Actuator"
+    }
+  },
   "config": {
     "step": {
       "user": {
@@ -242,6 +253,11 @@
     "switch": {
       "bypass": {
         "name": "Bypass"
+      }
+    },
+    "button": {
+      "log_refresh": {
+        "name": "Refresh log"
       }
     }
   }

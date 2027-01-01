@@ -119,7 +119,7 @@ async def test_button_platform_adds_scenarios_and_panel_toggles(hass):
     added = []
     await button.async_setup_entry(hass, entry, added.extend)
     assert len(added) == 3
-    assert added[0].name == "Aggiorna log"
+    assert added[0].translation_key == "log_refresh"
     assert added[1].name == "Off"
     assert added[2].unique_id == "lares_toggle_panel_main"
 
